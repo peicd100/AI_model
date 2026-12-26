@@ -59,43 +59,10 @@ document.addEventListener('keydown', event => {
 }, true);
 
 function syncFilters() {
-  for (const id of ['minScore', 'maxCost']) {
-    const score = id === 'minScore', input = $(id), range = $(id + 'Range');
-    const peak = Math.max(1, ...models.map(m => (score ? m.score : m.cost) || 0));
-    const max = models.length ? Math.ceil(peak / 5) * 5 : 100;
-    range.max = max;
-    range.value = input.value === '' ? (score ? 0 : max) : input.value;
-    range.style.setProperty('--level', 100 * range.valueAsNumber / max + '%');
-    range.style.setProperty('--left', score ? 'var(--control)' : 'var(--accent)');
-    range.style.setProperty('--right', score ? 'var(--accent)' : 'var(--control)');
-    range.setAttribute('aria-valuetext', input.value || '不限');
-    $(id + 'End').textContent = (score ? '' : '$') + max;
-    document.querySelector('[data-reset="' + id + '"]').hidden = !input.value;
-  }
-  $('advancedFlag').hidden = !$('exclude').value && $('match').value === 'any';
   const follow = $('follow').checked;
-  $('followHint').textContent = follow ? '顯示符合條件的模型，保留比較清單。' : '目前只繪製已選模型。';
-  $('tableDescription').textContent = follow ? '圖表跟隨篩選，勾選模型可加入比較。' : '勾選模型加入圖表，點擊名稱聚焦。';
+  $('followHint').textContent = follow ? '圖表顯示符合篩選條件的模型。' : '圖表只顯示手動選取的模型。';
+  $('tableDescription').textContent = follow ? '圖表跟隨篩選。關閉跟隨後，只顯示已選模型。' : '勾選模型加入圖表，點擊名稱聚焦。';
 }
-for (const id of ['minScore', 'maxCost']) {
-  const input = $(id), range = $(id + 'Range');
-  const reset = document.querySelector('[data-reset="' + id + '"]');
-  const change = value => {
-    input.value = value;
-    input.dispatchEvent(new Event('input'));
-    syncFilters();
-  };
-  range.oninput = () => change(range.value);
-  reset.onclick = () => { change(''); input.focus(); };
-  input.onchange = () => {
-    if (input.validity.rangeUnderflow) change('0');
-  };
-}
-$('resetAdvanced').onclick = () => {
-  $('exclude').value = '';
-  $('match').value = 'any';
-  $('match').dispatchEvent(new Event('input'));
-};
 $('follow').onchange = () => {
   hiddenProviders.clear();
   render();
@@ -127,7 +94,7 @@ for (const type of ['pointerover','focusin']) {
 $('rows').addEventListener('pointerleave', () => highlightModel(null));
 $('rows').addEventListener('focusout', event => previewRow(event.relatedTarget));
 
-// The comparison list is deliberately independent of filter-follow mode.
+// Manual selection is deliberately independent of filter-follow mode.
 let dockModels = [];
 function updateDock(pick) {
   $('dock').hidden = !pick.length;
@@ -140,10 +107,6 @@ function updateDock(pick) {
     `<button type="button" style="--paint:${color(m.provider)}" data-remove="${esc(m.id)}"
       title="移除 ${esc(m.name)}" aria-label="移除 ${esc(m.name)}"><span>${esc(m.name)}</span></button>`
   ).join('');
-  if ($('comparison').open) {
-    if (pick.length) drawComparison();
-    else $('comparison').close();
-  }
 }
 $('foldDock').onclick = () => {
   dockFolded = !dockFolded;
@@ -160,32 +123,6 @@ $('chips').onclick = event => {
 };
 $('clearDock').onclick = () => $('clear').click();
 
-function drawComparison() {
-  const metrics = [
-    ['智慧指數','score',Math.max,v => fmt(v,3)],
-    ['成本 / 任務','cost',Math.min,chartCost],
-    ['分鐘 / 任務','time',Math.min,v => fmt(v,4)],
-    ['延遲（秒）','latency',Math.min,v => fmt(v,3)],
-    ['錯誤率','error',Math.min,v => fmt(v,3) + '%'],
-    ['上下文','context',null,esc]
-  ];
-  const headers = dockModels.map(m => `<th scope="col"><small style="--paint:${color(m.provider)}">${esc(m.provider)}</small>${esc(m.name)}</th>`).join('');
-  const rows = metrics.map(([label, key, best, format]) => {
-    const values = dockModels.map(m => m[key]).filter(Number.isFinite);
-    const winner = best && values.length > 1 ? best(...values) : null;
-    const cells = dockModels.map(m => {
-      const value = m[key];
-      const wins = winner != null && value === winner;
-      return `<td${wins ? ' class="best"' : ''}>${wins ? '✓ ' : ''}${value == null || value === '' ? '—' : format(value)}</td>`;
-    });
-    return `<tr><th scope="row">${label}</th>${cells.join('')}</tr>`;
-  });
-  $('matrix').innerHTML = `<thead><tr><th scope="col">指標</th>${headers}</tr></thead><tbody>${rows.join('')}</tbody>`;
-}
-$('compare').onclick = () => {
-  drawComparison();
-  $('comparison').showModal();
-};
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector('[data-close]').onclick = () => dialog.close();
   dialog.addEventListener('click', event => {

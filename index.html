@@ -6,7 +6,7 @@
   <meta name="description" content="比較 Artificial Analysis 的模型智慧指數、使用成本與效率。">
   <meta name="theme-color" content="#101316">
   <title>Model Lens｜模型效能分析</title>
-  <link rel="stylesheet" href="./workspace.css">
+  <link rel="stylesheet" href="./workspace.css?v=filters2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%235ee1b7' stroke-width='2' transform='rotate(38 16 16)'%3E%3Cellipse cx='12' cy='16' rx='8' ry='13'/%3E%3Cellipse cx='20' cy='16' rx='8' ry='13'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
@@ -92,11 +92,36 @@ SOFTWARE.
         <div class="counts" role="status"><strong id="total">—</strong> 符合條件</div>
         <button type="button" id="closeSidebar" class="icon" aria-label="關閉篩選" title="關閉篩選"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
       </div>
-      <label class="search-box">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg>
-        <input id="search" type="search" aria-label="搜尋模型" aria-describedby="filterHelp" placeholder="搜尋模型名稱…">
-        <kbd>/</kbd>
+      <label class="frontier-toggle follow">
+        <span>圖表跟隨篩選</span><input id="follow" type="checkbox" role="switch" aria-describedby="followHint">
       </label>
+      <p id="followHint" class="side-note"></p>
+      <form id="termsForm" role="search" aria-label="依模型名稱篩選">
+        <div class="between term-row">
+          <label for="search">包含字串</label>
+          <div class="view-segments term-mode" id="match" role="radiogroup" aria-label="包含條件">
+            <label title="符合任一字串就包含"><input type="radio" name="match" value="any" checked><span>任一 OR</span></label>
+            <label title="符合所有字串才包含"><input type="radio" name="match" value="all"><span>全部 AND</span></label>
+          </div>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg>
+          <input id="search" type="search" aria-describedby="filterHelp" placeholder="如 GPT, Claude" autocomplete="off">
+          <kbd>/</kbd>
+        </div>
+        <div class="between term-row">
+          <label for="exclude">排除字串</label>
+          <div class="view-segments term-mode" id="excludeMatch" role="radiogroup" aria-label="排除條件">
+            <label title="符合任一字串就排除"><input type="radio" name="excludeMatch" value="any" checked><span>任一 OR</span></label>
+            <label title="符合所有字串才排除"><input type="radio" name="excludeMatch" value="all"><span>全部 AND</span></label>
+          </div>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M7 12h10"/></svg>
+          <input id="exclude" type="search" aria-describedby="filterHelp" placeholder="如 mini, beta" autocomplete="off">
+        </div>
+        <p id="filterHelp" class="side-note">用逗號分隔，英文不分大小寫。</p>
+      </form>
       <section class="providers" aria-labelledby="providerTitle">
         <div class="between">
           <h3 id="providerTitle">供應商</h3>
@@ -105,39 +130,6 @@ SOFTWARE.
         <div id="providers"></div>
         <button class="link" id="providerPair" type="button">只選 OpenAI + Anthropic</button>
       </section>
-      <section class="range-fields" aria-label="數值範圍">
-          <div class="range-field">
-            <div class="between">
-              <label for="minScore">最低智慧指數</label>
-              <input id="minScore" type="number" min="0" step="any" placeholder="不限" inputmode="decimal">
-              <button class="clear-field" type="button" data-reset="minScore" aria-label="重設智慧指數" title="重設智慧指數"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
-            </div>
-            <input id="minScoreRange" type="range" min="0" max="100" step="1" aria-label="最低智慧指數滑桿">
-            <div class="scale-ends"><span>0</span><span id="minScoreEnd"></span></div>
-          </div>
-          <div class="range-field">
-            <div class="between">
-              <label for="maxCost" id="costFilterLabel">最高任務成本（USD）</label>
-              <input id="maxCost" type="number" min="0" step="any" placeholder="不限" inputmode="decimal">
-              <button class="clear-field" type="button" data-reset="maxCost" aria-label="重設任務成本" title="重設任務成本"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
-            </div>
-            <input id="maxCostRange" type="range" min="0" max="100" step=".01" aria-label="最高任務成本（USD）滑桿">
-            <div class="scale-ends"><span>$0</span><span id="maxCostEnd"></span></div>
-          </div>
-      </section>
-      <details id="advanced">
-        <summary>進階篩選<span id="advancedFlag" hidden>已套用</span></summary>
-        <label for="exclude">排除字串</label>
-        <input id="exclude" type="search" placeholder="如 mini, beta" aria-describedby="filterHelp">
-        <label for="match">搜尋條件</label>
-        <select id="match"><option value="any">任一符合（OR）</option><option value="all">全部符合（AND）</option></select>
-        <p id="filterHelp" class="side-note">用逗號分隔多組關鍵字，英文不分大小寫。符合任一排除字串即隱藏。</p>
-        <button class="link" id="resetAdvanced" type="button">重設進階條件</button>
-      </details>
-      <label class="frontier-toggle follow">
-        <span>圖表跟隨篩選</span><input id="follow" type="checkbox" role="switch" aria-describedby="followHint">
-      </label>
-      <p id="followHint" class="side-note"></p>
     </div>
     <div class="side-bottom">
       <button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg>重設篩選</button>
@@ -291,7 +283,7 @@ SOFTWARE.
           <div class="table-count"><span id="rowCount"></span><span>已選 <strong id="selectedCount">0</strong></span><span id="tableScrollHint" hidden>可橫向捲動</span></div>
           <details class="table-help">
             <summary>排序與選取說明</summary>
-            <p id="tableHelp">點欄名切換升冪或降冪，缺值（—）置底。可拖曳選取格的把手，也可按住 Shift 點選或按空白鍵來選取範圍。篩選範圍外的已選模型仍會納入比較。窄螢幕可橫向捲動資料表。</p>
+            <p id="tableHelp">點欄名切換升冪或降冪，缺值（—）置底。可拖曳選取格的把手，也可按住 Shift 點選或按空白鍵來選取範圍。變更篩選條件會保留已選模型。窄螢幕可橫向捲動資料表。</p>
           </details>
         </div>
       </section>
@@ -301,17 +293,11 @@ SOFTWARE.
       <a href="https://artificialanalysis.ai/data-api/docs" target="_blank" rel="noopener noreferrer">API 文件與使用規範</a>
     </footer>
   </main>
-  <section id="dock" aria-label="比較清單" hidden>
+  <section id="dock" aria-label="已選模型" hidden>
     <button id="foldDock" type="button" aria-expanded="true" aria-controls="chips"><span>已選 <b id="dockCount"></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div id="chips" aria-label="已選模型"></div>
     <button class="link" type="button" id="clearDock">清除</button>
-    <button class="primary" type="button" id="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v16h5zM20 4h-5v16h5z"/></svg><span>比較</span></button>
   </section>
-  <dialog id="comparison" aria-labelledby="comparisonTitle">
-    <div class="between modal-header"><h2 id="comparisonTitle">模型比較</h2><button type="button" id="comparisonClose" class="icon" aria-label="關閉" title="關閉" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
-    <p class="side-note">✓ 標示智慧指數最高，或成本、時間、延遲、錯誤率最低的模型。缺值不列入評比。</p>
-    <div class="compare-scroll" tabindex="0" role="region" aria-label="模型指標比較"><table id="matrix"></table></div>
-  </dialog>
   <dialog id="settings" aria-labelledby="settingsTitle">
     <div class="between modal-header"><h2 id="settingsTitle">圖表設定</h2><button type="button" id="settingsClose" class="icon" aria-label="關閉" title="關閉" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
     <div class="modal-body">
@@ -537,8 +523,12 @@ async function load() {
 
 const preferenceKey = 'model-lens.preferences.v1';
 const chartViews = $('viewPicker').elements.namedItem('chartView');
-const valueControl = id => id === 'chartView' ? chartViews : $(id);
-const valueFields = ['chartView', 'nameDisplay', 'sourceType', 'search', 'exclude', 'match', 'minScore', 'maxCost', 'zoom'];
+const termModes = {
+  match: $('termsForm').elements.namedItem('match'),
+  excludeMatch: $('termsForm').elements.namedItem('excludeMatch')
+};
+const valueControl = id => id === 'chartView' ? chartViews : termModes[id] || $(id);
+const valueFields = ['chartView', 'nameDisplay', 'sourceType', 'search', 'exclude', 'match', 'excludeMatch', 'zoom'];
 const checkFields = ['selectedOnly', 'auto', 'logScale', 'frontierFocus', 'timeLogScale', 'timeFrontierFocus', 'orbitFrontierFocus', 'follow', 'legacy', 'reduceMotion'];
 const selectionByMode = {};
 const viewByMode = {};
@@ -571,7 +561,9 @@ function restorePreferences(snapshot) {
     $('fitKey').defaultValue = $('fitKey').value = saved.fitKey;
     $('resetKey').defaultValue = $('resetKey').value = saved.resetKey;
   }
-  const allowed = {chartView: ['orbit', 'cost', 'time'], nameDisplay: ['auto', 'all', 'off'], sourceType: ['web'], match: ['any', 'all'], zoom: ['0', '1500', '2000']};
+  const allowed = {chartView: ['orbit', 'cost', 'time'], nameDisplay: ['auto', 'all', 'off'], sourceType: ['web'], match: ['any', 'all'], excludeMatch: ['any', 'all'], zoom: ['0', '1500', '2000']};
+  // Older profiles always excluded matches on any term.
+  termModes.excludeMatch.value = 'any';
   for (const id of valueFields) {
     const value = saved.values?.[id];
     if (typeof value === 'string' && (!allowed[id] || allowed[id].includes(value))) valueControl(id).value = value;
@@ -655,7 +647,6 @@ function saveSelection() {
 
 function updateLabels() {
   const api = loadedMode === 'api';
-  $('costFilterLabel').textContent = api ? '最高混合單價（USD / 1M）' : '最高任務成本（USD）';
   $('costHead').textContent = api ? '混合 / 1M tokens' : '成本 / 任務';
   $('timeHead').textContent = api ? '輸出速度 t/s' : '分鐘 / 任務';
   $('extraHead').textContent = api ? '輸出 / 1M tokens' : '錯誤率';
@@ -726,18 +717,19 @@ function terms(id) {
   return $(id).value.toLowerCase().split(/[,，\n]+/).map(value => value.trim()).filter(Boolean);
 }
 
+function matchesTerms(name, terms, mode) {
+  const matches = term => name.includes(term);
+  return mode === 'all' ? terms.every(matches) : terms.some(matches);
+}
 function visible() {
   const include = terms('search'), exclude = terms('exclude');
-  const min = $('minScore').value, max = $('maxCost').value;
-  const matchAll = $('match').value === 'all', selectedOnly = $('selectedOnly').checked;
+  const includeMode = termModes.match.value, excludeMode = termModes.excludeMatch.value;
+  const selectedOnly = $('selectedOnly').checked;
   return models.filter(model => {
     const name = model.name.toLowerCase();
-    const matches = term => name.includes(term);
     return providerSet.has(model.provider)
-      && (!include.length || (matchAll ? include.every(matches) : include.some(matches)))
-      && !exclude.some(matches)
-      && (min === '' || model.score != null && model.score >= Number(min))
-      && (max === '' || model.cost != null && model.cost <= Number(max))
+      && (!include.length || matchesTerms(name, include, includeMode))
+      && (!exclude.length || !matchesTerms(name, exclude, excludeMode))
       && (!selectedOnly || selected.has(model.id));
   }).sort(compareModels);
 }
@@ -800,7 +792,7 @@ function modelRow(model, api) {
   return `<tr data-row-id="${id}" class="${selected.has(model.id) ? 'selected' : ''}">
     <td class="selection-cell">
       <button class="drag-handle" type="button" data-drag="${id}" aria-label="拖曳連續選取 ${name}" tabindex="-1">⠿</button>
-      <input type="checkbox" data-id="${id}" aria-label="比較 ${provider} ${name}" ${selected.has(model.id) ? 'checked' : ''}>
+      <input type="checkbox" data-id="${id}" aria-label="選取 ${provider} ${name}" ${selected.has(model.id) ? 'checked' : ''}>
     </td>
     <td class="model"><button type="button" class="model-focus" data-inspect="${id}" aria-label="在圖表查看 ${name}">${name}</button></td>
     <td><span class="provider-name"><i class="provider-dot" style="background:${color(model.provider)}"></i>${provider}</span></td>
@@ -2043,7 +2035,7 @@ function updateChartEmptyState() {
   } else if ($('follow').checked && !currentVisible.length) {
     panel.innerHTML = empty('沒有符合條件的模型', '調整左側篩選條件，或按「重設篩選」。');
   } else if (!$('follow').checked && !selected.size) {
-    panel.innerHTML = empty('選擇模型以開始比較', '在下方資料表勾選模型，即可查看圖上的位置。');
+    panel.innerHTML = empty('選擇要繪製的模型', '在下方資料表勾選模型，即可查看圖上的位置。');
   } else if (view === 'orbit') {
     panel.innerHTML = empty('所選模型缺少三維數值', '切換到成本或時間視圖，可比較其中一項指標。');
   }
@@ -2155,7 +2147,7 @@ function updatePinnedStrip(pick = chartModels()) {
     ' · 延遲 ' + latency + ' · 錯誤率 ' + error + ' · 上下文 ' + (model.context || '—');
   $('pinnedRow').disabled = !visibleIndex.has(id);
   $('pinnedRow').title = visibleIndex.has(id) ? '' : '此模型不在篩選結果中';
-  $('pinSelection').textContent = selected.has(id) ? '移出比較' : '加入比較';
+  $('pinSelection').textContent = selected.has(id) ? '取消選取' : '選取模型';
 }
 
 function pinModel(model) {
@@ -2991,8 +2983,9 @@ $('sourceType').onchange = () => {
   load();
 };
 
+$('termsForm').onsubmit = event => event.preventDefault();
 let filterRenderTimer = 0;
-for (const id of ['search', 'exclude', 'match', 'minScore', 'maxCost', 'selectedOnly']) {
+for (const id of ['search', 'exclude', 'match', 'excludeMatch', 'selectedOnly']) {
   $(id).addEventListener('input', () => {
     anchor = null;
     scheduleSavePreferences();
@@ -3053,9 +3046,8 @@ $('providerPair').onclick = () => {
   render();
 };
 $('reset').onclick = () => {
-  ['search', 'exclude', 'minScore', 'maxCost'].forEach(id => $(id).value = '');
+  $('termsForm').reset();
   $('selectedOnly').checked = false;
-  $('match').value = 'any';
   sortKey = 'score';
   sortDir = 'desc';
   anchor = null;
@@ -3089,6 +3081,6 @@ window.addEventListener('pagehide', () => {
 });
 $('export').onclick=()=>{let data=chosen().length?chosen():visible();if(!data.length)return notify('尚無可匯出的資料');const api=loadedMode==='api',lines=[['Provider','Model','Intelligence',api?'Blended USD per 1M tokens (3:1)':'USD per task',api?'Output tokens per second':'Minutes per task','Latency seconds',api?'Output USD per 1M tokens':'Error percent','Context','Fetched at','Source'],...data.map(m=>[m.provider,m.name,m.score,m.cost,api?m.speed:m.time,m.latency,api?m.output:m.error,m.context,lastFetched.toISOString(),m.source])];const csv='\ufeff'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""').replace(/^[=+@\-\t\r]/,"'")+'"').join(',')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='model-lens-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('已匯出 '+data.length+' 個模型，不含 API 金鑰')};
   </script>
-  <script src="./workspace.js"></script>
+  <script src="./workspace.js?v=filters2"></script>
 </body>
 </html>
