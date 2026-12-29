@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="比較 Artificial Analysis 的模型智慧指數、使用成本與效率。">
-  <meta name="theme-color" content="#101316">
+  <meta name="theme-color" content="#0d1115">
   <title>Model Lens｜模型效能分析</title>
-  <link rel="stylesheet" href="./workspace.css?v=filters2">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%235ee1b7' stroke-width='2' transform='rotate(38 16 16)'%3E%3Cellipse cx='12' cy='16' rx='8' ry='13'/%3E%3Cellipse cx='20' cy='16' rx='8' ry='13'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./workspace.css?v=lens3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2360efc6%22%20stroke-width%3D%222.5%22%20transform%3D%22rotate%2836%2020%2020%29%22%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%2220%22%20rx%3D%229.5%22%20ry%3D%2216.5%22/%3E%3Cellipse%20cx%3D%2223%22%20cy%3D%2220%22%20rx%3D%229.5%22%20ry%3D%2216.5%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%229%22%20r%3D%224.7%22%20fill%3D%22%2360efc6%22%20stroke%3D%22%2310161a%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
 </head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
@@ -46,7 +46,7 @@ SOFTWARE.
     <div class="masthead">
       <div class="identity">
         <a class="brand" href="#main">
-          <svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(38 18 18)" fill="none" stroke="currentColor" stroke-width="2.6"><ellipse cx="13" cy="18" rx="9" ry="15"/><ellipse cx="23" cy="18" rx="9" ry="15"/></g><circle cx="18" cy="18" r="2.6" fill="currentColor"/></svg>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(36 20 20)"><ellipse cx="14" cy="20" rx="9.5" ry="16.5"/><ellipse cx="23" cy="20" rx="9.5" ry="16.5"/></g><circle cx="32" cy="9" r="4.7" fill="currentColor" stroke="#10161a" stroke-width="2"/></svg>
           <h1>Model Lens</h1>
         </a>
         <button type="button" id="toggleSidebar" class="icon" aria-label="切換篩選模型側欄" title="切換篩選模型側欄" aria-controls="setup" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16"/></svg></button>
@@ -73,7 +73,7 @@ SOFTWARE.
           <div class="source-explainer">
             <p>原網頁模式先連線至 Artificial Analysis。若直連失敗，改用 Jina Reader 讀取公開頁面，兩者皆不傳送 API 金鑰。</p>
             <p>若來源改版或連線受到限制，擷取狀態會顯示原因。</p>
-            <p>商用或對外轉散資料前，請確認 Artificial Analysis 的使用規範。</p>
+            <p>商用或對外散布資料前，請確認 Artificial Analysis 的使用規範。</p>
           </div>
         </div>
       </details>
@@ -89,13 +89,15 @@ SOFTWARE.
     <div class="side-scroll">
       <div class="between setup-head">
         <h2 id="setupTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M17 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>篩選模型</h2>
-        <div class="counts" role="status"><strong id="total">—</strong> 符合條件</div>
+        <div class="counts" role="status">符合 <strong id="total">—</strong> 個</div>
         <button type="button" id="closeSidebar" class="icon" aria-label="關閉篩選" title="關閉篩選"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
       </div>
-      <label class="frontier-toggle follow">
-        <span>圖表跟隨篩選</span><input id="follow" type="checkbox" role="switch" aria-describedby="followHint">
-      </label>
-      <p id="followHint" class="side-note"></p>
+      <div class="follow-setting">
+        <label class="frontier-toggle follow">
+          <span>圖表跟隨篩選</span><input id="follow" type="checkbox" role="switch" aria-describedby="followHint">
+        </label>
+        <p id="followHint" class="side-note"></p>
+      </div>
       <form id="termsForm" role="search" aria-label="依模型名稱篩選">
         <div class="between term-row">
           <label for="search">包含字串</label>
@@ -106,7 +108,7 @@ SOFTWARE.
         </div>
         <div class="search-box">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg>
-          <input id="search" type="search" aria-describedby="filterHelp" placeholder="如 GPT, Claude" autocomplete="off">
+          <input id="search" type="search" aria-describedby="filterHelp" placeholder="例如 GPT, Claude" autocomplete="off">
           <kbd>/</kbd>
         </div>
         <div class="between term-row">
@@ -118,9 +120,9 @@ SOFTWARE.
         </div>
         <div class="search-box">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M7 12h10"/></svg>
-          <input id="exclude" type="search" aria-describedby="filterHelp" placeholder="如 mini, beta" autocomplete="off">
+          <input id="exclude" type="search" aria-describedby="filterHelp" placeholder="例如 mini, beta" autocomplete="off">
         </div>
-        <p id="filterHelp" class="side-note">用逗號分隔，英文不分大小寫。</p>
+        <p id="filterHelp" class="side-note">用逗號分隔，不分大小寫</p>
       </form>
       <section class="providers" aria-labelledby="providerTitle">
         <div class="between">
@@ -128,7 +130,7 @@ SOFTWARE.
           <button id="providerAll" class="link" type="button">全選</button>
         </div>
         <div id="providers"></div>
-        <button class="link" id="providerPair" type="button">只選 OpenAI + Anthropic</button>
+        <button class="link" id="providerPair" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-8z"/></svg>只選 OpenAI + Anthropic</button>
       </section>
     </div>
     <div class="side-bottom">
@@ -141,10 +143,10 @@ SOFTWARE.
     <section id="chart" class="chart-panel" aria-labelledby="chartTitle">
       <div class="chart-heading">
         <div>
-          <h2 id="chartTitle">成本、時間與智慧指數</h2>
-          <p id="scatterHelp">每個點代表一個已選模型。</p>
+          <h2 id="chartTitle">模型效能分析</h2>
+          <p id="scatterHelp">比較成本、時間與智慧指數，外圈標示有效前緣。</p>
         </div>
-        <a class="chart-jump" href="#database">選擇模型 <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 4v12m-5-5 5 5 5-5"/></svg></a>
+        <a class="chart-jump" href="#database"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h9M4 19h6M18 12v8m-4-4h8"/></svg>選擇模型</a>
       </div>
       <div class="analysis-board" id="board">
       <div class="board-head">
@@ -225,9 +227,9 @@ SOFTWARE.
           </div>
           <p id="orbitHelp" class="side-note plot-explainer">左鍵旋轉，右鍵平移，滾輪縮放，雙擊模型聚焦。</p>
           <details class="plot-help side-note">
-            <summary>鍵盤操作與有效前緣</summary>
+            <summary>操作與圖例說明</summary>
             <p id="orbitKeys">方向鍵切換模型，Shift＋方向鍵旋轉，Ctrl＋Shift＋方向鍵平移。＋／− 縮放，F 置中，0 重設。Enter 固定模型，Esc 解除固定。觸控可單指旋轉、雙指平移與縮放。</p>
-            <p>有效前緣上的模型，沒有其他已選模型能同時達到成本不高、時間不長、智慧指數不低，且至少一項更好。</p>
+            <p>點選圖例可切換供應商。對於有效前緣上的模型，沒有其他圖中模型能同時達到成本不高、時間不長、智慧指數不低，且至少一項更好。</p>
           </details>
         </div>
         <div id="pinnedStrip" hidden>
@@ -243,8 +245,8 @@ SOFTWARE.
       <section id="database" class="panel database" aria-labelledby="databaseTitle">
         <div class="panel-head database-head">
           <div>
-            <h2 id="databaseTitle">模型資料</h2>
-            <p id="tableDescription">勾選模型可更新散點圖。</p>
+            <h2 id="databaseTitle">模型資料 <span class="model-total" id="resultCount"></span></h2>
+            <p id="tableDescription">勾選模型加入圖表，點擊名稱聚焦。</p>
           </div>
           <button type="button" id="export"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>匯出 CSV</button>
         </div>
@@ -340,7 +342,7 @@ SOFTWARE.
 
 'use strict';
 const SOURCE='https://artificialanalysis.ai/providers/';
-const SOURCES=[['openai','OpenAI','#70b6ff'],['anthropic','Anthropic','#ffa277'],['google','Google','#84d9bd'],['deepseek','DeepSeek','#c6a5ed'],['meta','Meta','#e4cc81']];
+const SOURCES=[['openai','OpenAI','#68baff'],['anthropic','Anthropic','#ffa278'],['google','Google','#84d9bd'],['deepseek','DeepSeek','#c6a5ed'],['meta','Meta','#e4cc81']];
 const $=id=>document.getElementById(id),color=p=>SOURCES.find(s=>s[1]===p)?.[2]||'#acb8b2';
 const MODEL_PALETTE = [
   '#f0c567', '#9e9bf3', '#7fd9da', '#ec8dae', '#aad879', '#f7a26b',
@@ -651,8 +653,8 @@ function updateLabels() {
   $('timeHead').textContent = api ? '輸出速度 t/s' : '分鐘 / 任務';
   $('extraHead').textContent = api ? '輸出 / 1M tokens' : '錯誤率';
   $('tableDescription').textContent = api
-    ? '價格以每百萬 tokens 計。勾選模型可更新散點圖。'
-    : '勾選模型可更新散點圖。';
+    ? '價格以每百萬 tokens 計。勾選模型加入圖表，點擊名稱聚焦。'
+    : '勾選模型加入圖表，點擊名稱聚焦。';
   updateChartHeading();
 }
 
@@ -691,13 +693,17 @@ function updateSortHeaders() {
   });
 }
 
+function providerMark(name) {
+  return `<svg aria-hidden="true" class="provider-mark" style="color:${color(name)}"><use href="#logo-${esc(name.toLowerCase())}"/></svg>`;
+}
+
 function renderProviders() {
   const names = [...new Set([...SOURCES.map(s => s[1]), ...models.map(m => m.provider)])];
   $('providers').innerHTML = names.map(name => {
     const count = models.filter(model => model.provider === name).length;
-    return `<label>
+    return `<label style="--provider:${color(name)}">
       <input type="checkbox" data-provider="${esc(name)}" ${providerSet.has(name) ? 'checked' : ''}>
-      <span><svg aria-hidden="true" style="color:${color(name)}"><use href="#logo-${esc(name.toLowerCase())}"/></svg>${esc(name)}</span>
+      <span>${providerMark(name)}${esc(name)}</span>
       <small aria-hidden="true">${models.length ? count : '—'}</small>
     </label>`;
   }).join('');
@@ -795,8 +801,8 @@ function modelRow(model, api) {
       <input type="checkbox" data-id="${id}" aria-label="選取 ${provider} ${name}" ${selected.has(model.id) ? 'checked' : ''}>
     </td>
     <td class="model"><button type="button" class="model-focus" data-inspect="${id}" aria-label="在圖表查看 ${name}">${name}</button></td>
-    <td><span class="provider-name"><i class="provider-dot" style="background:${color(model.provider)}"></i>${provider}</span></td>
-    <td>${fmt(model.score)}</td>
+    <td><span class="provider-name">${providerMark(model.provider)}${provider}</span></td>
+    <td class="score-value">${fmt(model.score)}</td>
     <td>${money(model.cost)}</td>
     <td>${fmt(api ? model.speed : model.time)}</td>
     <td>${fmt(model.latency)}</td>
@@ -942,6 +948,7 @@ function render() {
   currentVisible = list;
   visibleIndex = new Map(list.map((model, index) => [model.id, index]));
   $('total').textContent = models.length ? list.length : '—';
+  $('resultCount').textContent = models.length ? list.length : '';
   $('selectedCount').textContent = pick.length;
   $('rowCount').textContent = models.length ? `顯示 ${list.length} / ${models.length} 個模型` : '尚無模型資料';
 
@@ -1059,6 +1066,7 @@ function hidePlotTip() {
   timeHoverFrame = 0;
   $('plotTip').classList.remove('visible');
   if (orbitHovered) {
+    orbitCanvas.removeAttribute('data-target');
     orbitHovered = null;
     queueOrbitDraw();
   }
@@ -1651,10 +1659,10 @@ function renderScatter(pick) {
     <div class="plot-legend"></div>
     <p class="side-note"><span class="plot-count"></span><span class="name-count"></span></p>
   </div>
-  <p id="plotHelp" class="side-note plot-explainer">滾輪或雙指縮放，放大後拖曳平移。點選模型可固定詳情；點選圖例可隱藏或顯示供應商。</p>
+  <p id="plotHelp" class="side-note plot-explainer">滾輪或雙指縮放，點選模型固定詳情。</p>
   <details class="plot-help side-note">
-    <summary>鍵盤操作與有效前緣</summary>
-    <p>模型名稱會在縮放後重新排列。選「全部顯示」可查看重疊點的所有名稱。</p>
+    <summary>操作與圖例說明</summary>
+    <p>點選圖例可切換供應商。縮放時會重新排列模型名稱。選「全部顯示」可查看重疊點的所有名稱。</p>
     <p id="plotKeys">聚焦圖表後，用 +／− 縮放、Shift＋方向鍵平移、0 重設。方向鍵切換模型，Enter 固定詳情，Esc 解除固定並關閉提示。</p>
     <p>有效前緣表示沒有其他圖中模型能同時做到成本不高、智慧指數不低，且至少一項更好。</p>
   </details>`;
@@ -1996,8 +2004,8 @@ function renderTimeScatter(pick) {
     <g clip-path="url(#timePlotClip)"><g class="time-plot-data"></g><g id="timePlotHighlight" visibility="hidden" pointer-events="none"></g></g>
     <rect class="plot-surface" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" fill="transparent"/>
   </svg></div><div class="plot-meta"><div class="plot-legend"></div><p class="side-note"><span class="plot-count"></span><span class="name-count"></span></p></div>
-  <p id="timePlotHelp" class="side-note plot-explainer">滾輪或雙指縮放，放大後拖曳平移。點選模型可固定詳情；點選圖例可隱藏或顯示供應商。</p>
-  <details class="plot-help side-note"><summary>鍵盤操作與有效前緣</summary><p>模型名稱會在縮放後重新排列。選「全部顯示」可查看重疊點的所有名稱。</p><p id="timePlotKeys">聚焦圖表後，用 +／− 縮放、Shift＋方向鍵平移、0 重設。方向鍵切換模型，Enter 固定詳情，Esc 解除固定。</p><p>有效前緣表示沒有其他圖中模型能同時做到時間不長、智慧指數不低，且至少一項更好。</p></details>`;
+  <p id="timePlotHelp" class="side-note plot-explainer">滾輪或雙指縮放，點選模型固定詳情。</p>
+  <details class="plot-help side-note"><summary>操作與圖例說明</summary><p>點選圖例可切換供應商。縮放時會重新排列模型名稱。選「全部顯示」可查看重疊點的所有名稱。</p><p id="timePlotKeys">聚焦圖表後，用 +／− 縮放、Shift＋方向鍵平移、0 重設。方向鍵切換模型，Enter 固定詳情，Esc 解除固定。</p><p>有效前緣表示沒有其他圖中模型能同時做到時間不長、智慧指數不低，且至少一項更好。</p></details>`;
   const svg = host.querySelector('svg');
   timePlotState = {mode: loadedMode, svg, points: [], pointMap: new Map(), pointLayer: svg.querySelector('.time-plot-data'), left, right, top, bottom, width, log, xExtent: 1, yMin: 0, yMax: 1, ticks, grid: svg.querySelector('.plot-grid-lines'), tickNodes: [], active: null, keyboardIndex: null};
   updateTimePlotData(pick);
@@ -2181,11 +2189,11 @@ $('pinnedRow').onclick = () => {
 
 function updateChartHeading() {
   const descriptions = {
-    orbit: '同時比較每任務成本、每任務時間與智慧指數。',
+    orbit: '比較成本、時間與智慧指數，外圈標示有效前緣。',
     cost: '越靠左上，每任務成本越低、智慧指數越高。',
     time: '越靠左上，每任務時間越短、智慧指數越高。'
   };
-  const titles = {orbit: '成本、時間與智慧指數', cost: '成本與智慧指數', time: '時間與智慧指數'};
+  const titles = {orbit: '模型效能分析', cost: '成本與智慧指數', time: '時間與智慧指數'};
   $('chartTitle').textContent = titles[chartViews.value];
   $('scatterHelp').textContent = descriptions[chartViews.value];
 }
@@ -2299,6 +2307,7 @@ const maxOrbitScale = 1024;
 const defaultOrbit = {yaw: .64, pitch: .36, scale: 1, panX: 0, panY: 0};
 let orbit = {...defaultOrbit};
 let orbitPoints = [];
+const orbitLabelHits = [];
 let orbitPick;
 let orbitFrame = 0;
 let orbitHovered = null;
@@ -2487,6 +2496,7 @@ function queueOrbitDraw() {
 }
 
 function drawOrbit() {
+  orbitLabelHits.length = 0;
   const available = !!orbitPoints.length;
   $('orbitIn').disabled = !available || orbit.scale >= maxOrbitScale;
   $('orbitOut').disabled = !available || orbit.scale <= 1;
@@ -2525,14 +2535,21 @@ function drawOrbit() {
       from[(axis + 1) % 3] = sideA;
       from[(axis + 2) % 3] = sideB;
       const to = [...from]; to[axis] = .5;
-      line(from, to, '#415362');
+      line(from, to, '#57708099');
     }
   }
-  for (let step = 1; step < 5; step++) {
-    const v = step / 5 - .5;
-    line([v, -.5, -.5], [v, -.5, .5], '#2e404e');
-    line([-.5, -.5, v], [.5, -.5, v], '#2e404e');
-    line([-.5, v, -.5], [.5, v, -.5], '#2e404e');
+  // Grid lines share the same quarter divisions as the axis marks.
+  for (let step = 1; step < 8; step++) {
+    const v = step / 8 - .5;
+    const ink = step % 2 ? '#88afc018' : '#88afc038';
+    line([v, -.5, -.5], [v, -.5, .5], ink);
+    line([-.5, -.5, v], [.5, -.5, v], ink);
+    if (step % 2 === 0) {
+      line([-.5, v, -.5], [.5, v, -.5], ink);
+      line([-.5, v, -.5], [-.5, v, .5], ink);
+      line([v, -.5, -.5], [v, .5, -.5], '#88afc01c');
+      line([-.5, -.5, v], [-.5, .5, v], '#88afc01c');
+    }
   }
   const axisText = [];
   orbitAxes.forEach(({values, format}, axis) => {
@@ -2544,7 +2561,9 @@ function drawOrbit() {
     const origin = candidates[0];
     const end = [...origin];
     end[axis] = .5;
-    line(origin, end, ['#cb8876','#71b9a0','#7d9dd1'][axis]);
+    ctx.lineWidth = 1.4;
+    line(origin, end, ['#ef9a80','#6edbb7','#86b6ff'][axis]);
+    ctx.lineWidth = 1;
     const a = project(origin), b = project(end);
     const mid = project([0, 0, 0]);
     const perpendicular = {x: -(b.y - a.y), y: b.x - a.x};
@@ -2554,10 +2573,11 @@ function drawOrbit() {
     const nx = perpendicular.x / length * sign, ny = perpendicular.y / length * sign;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#c1c9c5';
-    ctx.font = '11px system-ui, sans-serif';
-    for (const t of [0, .5, 1]) {
-      if ((length < 120 || axis === 1) && t === .5) continue;
+    ctx.fillStyle = '#b2c7d2';
+    ctx.font = (width > 600 ? '11px' : '10px') + ' Consolas, monospace';
+    const ticks = axis === 1 && length > 180 ? [0, .25, .5, .75, 1]
+      : length >= 120 ? [0, .5, 1] : [0, 1];
+    for (const t of ticks) {
       const label = format(values[0] + (values[1] - values[0]) * t);
       const half = ctx.measureText(label).width / 2;
       const y = a.y + (b.y - a.y) * t + ny * 15;
@@ -2586,9 +2606,9 @@ function drawOrbit() {
   const drawPoint = point => {
     const emphasized = active(point);
     ctx.globalAlpha = muted(point) ? .17 : 1;
-    const size = emphasized ? 7 : ordered.length > 30 ? 4.2 : 5.8;
+    const size = emphasized ? 8 : ordered.length > 30 ? 4.2 : 6.5;
     ctx.shadowColor = modelPaint(point.m);
-    ctx.shadowBlur = emphasized ? 16 : ordered.length > 30 ? 0 : 9;
+    ctx.shadowBlur = emphasized ? 17 : ordered.length > 30 ? 0 : 10;
     ctx.strokeStyle = modelPaint(point.m);
     if (point.front || emphasized) {
       ctx.beginPath();
@@ -2601,9 +2621,15 @@ function drawOrbit() {
     ctx.fillStyle = modelPaint(point.m);
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#151b22';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#111a23';
+    ctx.lineWidth = 1.25;
     ctx.stroke();
+    if (ordered.length <= 10 || emphasized) {
+      ctx.fillStyle = '#ffffffa8';
+      ctx.beginPath();
+      ctx.arc(point.x - size * .26, point.y - size * .29, size * .28, 0, 2 * Math.PI);
+      ctx.fill();
+    }
   };
   ordered.forEach(drawPoint);
   const pinnedPoint = ordered.find(point => point.m.id === pinned);
@@ -2653,8 +2679,9 @@ function orbitHit(x, y, project, radius = 15) {
 
 function hitAtPointer(event, radius) {
   const rect = orbitCanvas.getBoundingClientRect();
-  return orbitHit(event.clientX - rect.left, event.clientY - rect.top,
-    orbitScreenProjection(rect.width, rect.height), radius)?.point;
+  const x = event.clientX - rect.left, y = event.clientY - rect.top;
+  const label = orbitLabelHits.find(box => x >= box.left && x <= box.right && Math.abs(y - box.center) <= 29);
+  return label?.point ?? orbitHit(x, y, orbitScreenProjection(rect.width, rect.height), radius)?.point;
 }
 
 function showOrbitTip(point, x, y) {
@@ -2710,6 +2737,7 @@ orbitCanvas.addEventListener('pointermove', event => {
   if (!previous) {
     if (orbitPointers.size || event.pointerType === 'touch') return;
     const hit = hitAtPointer(event);
+    orbitCanvas.toggleAttribute('data-target', !!hit);
     if (hit === orbitHovered) return;
     if (hit) showOrbitTip(hit, next.x, next.y);
     else hidePlotTip();
@@ -2856,7 +2884,7 @@ function drawViewCube(project) {
       return [45 + point.x * 49, 45 + point.y * 49].join(',');
     });
     face.polygon.setAttribute('points', corners.join(' '));
-    face.polygon.setAttribute('fill', ['#2e3b47','#465662','#384854'][face.axis]);
+    face.polygon.setAttribute('fill', ['#1e3944','#385c64','#24424c'][face.axis]);
     face.text.setAttribute('x', 45 + position.x * 49);
     face.text.setAttribute('y', 45 + position.y * 49);
     face.text.toggleAttribute('hidden', position.depth < .12);
@@ -3081,6 +3109,6 @@ window.addEventListener('pagehide', () => {
 });
 $('export').onclick=()=>{let data=chosen().length?chosen():visible();if(!data.length)return notify('尚無可匯出的資料');const api=loadedMode==='api',lines=[['Provider','Model','Intelligence',api?'Blended USD per 1M tokens (3:1)':'USD per task',api?'Output tokens per second':'Minutes per task','Latency seconds',api?'Output USD per 1M tokens':'Error percent','Context','Fetched at','Source'],...data.map(m=>[m.provider,m.name,m.score,m.cost,api?m.speed:m.time,m.latency,api?m.output:m.error,m.context,lastFetched.toISOString(),m.source])];const csv='\ufeff'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""').replace(/^[=+@\-\t\r]/,"'")+'"').join(',')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='model-lens-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('已匯出 '+data.length+' 個模型，不含 API 金鑰')};
   </script>
-  <script src="./workspace.js?v=filters2"></script>
+  <script src="./workspace.js?v=lens3"></script>
 </body>
 </html>

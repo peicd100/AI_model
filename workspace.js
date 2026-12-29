@@ -60,8 +60,8 @@ document.addEventListener('keydown', event => {
 
 function syncFilters() {
   const follow = $('follow').checked;
-  $('followHint').textContent = follow ? '圖表顯示符合篩選條件的模型。' : '圖表只顯示手動選取的模型。';
-  $('tableDescription').textContent = follow ? '圖表跟隨篩選。關閉跟隨後，只顯示已選模型。' : '勾選模型加入圖表，點擊名稱聚焦。';
+  $('followHint').textContent = follow ? '依目前的篩選結果繪圖' : '僅繪製手動選取的模型';
+  $('tableDescription').textContent = follow ? '勾選結果會保留，關閉跟隨後顯示。' : '勾選模型加入圖表，點擊名稱聚焦。';
 }
 $('follow').onchange = () => {
   hiddenProviders.clear();
@@ -105,7 +105,7 @@ function updateDock(pick) {
   dockModels = pick;
   $('chips').innerHTML = pick.map(m =>
     `<button type="button" style="--paint:${color(m.provider)}" data-remove="${esc(m.id)}"
-      title="移除 ${esc(m.name)}" aria-label="移除 ${esc(m.name)}"><span>${esc(m.name)}</span></button>`
+      title="移除 ${esc(m.name)}" aria-label="移除 ${esc(m.name)}">${providerMark(m.provider)}<span>${esc(m.name)}</span></button>`
   ).join('');
 }
 $('foldDock').onclick = () => {
@@ -164,7 +164,7 @@ function validKeys(fit, reset) {
 }
 function syncSettings() {
   document.body.classList.toggle('still', $('reduceMotion').checked);
-  const rotate = $('legacy').checked ? '右鍵旋轉，Ctrl＋右鍵平移' : '左鍵旋轉，右鍵平移';
+  const rotate = $('legacy').checked ? '右鍵旋轉，Ctrl＋右鍵平移' : '拖曳旋轉，右鍵平移';
   $('orbitHelp').textContent = compact.matches && matchMedia('(pointer: coarse)').matches
     ? '單指旋轉，雙指縮放或平移，輕觸模型可固定。'
     : rotate + '，滾輪縮放，雙擊模型聚焦。';
@@ -326,7 +326,7 @@ $('board').addEventListener('dblclick', event => {
 
 function paintOrbitPlanes(ctx, project) {
   ctx.save();
-  const tints = ['#263e531f', '#37597333', '#32465922'];
+  const tints = ['#366d8329', '#368c9736', '#385a7e32'];
   for (let axis = 0; axis < 3; axis++) {
     ctx.beginPath();
     for (const [u, v] of [[0,0],[0,1],[1,1],[1,0]]) {
@@ -348,29 +348,114 @@ function paintProjections(ctx, project, points, active) {
     if (points.length > 10 && !active(point)) continue;
     const [x,,z] = point.position;
     const foot = project([x, -.5, z]);
-    ctx.globalAlpha = active(point) ? .78 : .42;
+    ctx.globalAlpha = active(point) ? .9 : .66;
     ctx.strokeStyle = ctx.fillStyle = modelPaint(point.m);
-    ctx.setLineDash([3, 5]);
+    ctx.setLineDash([3, 4]);
     ctx.beginPath();
     ctx.moveTo(point.x, point.y);
     ctx.lineTo(foot.x, foot.y);
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(foot.x, foot.y, 4, 2, 0, 0, 2*Math.PI);
+    ctx.ellipse(foot.x, foot.y, 5, 2.5, 0, 0, 2*Math.PI);
     ctx.fill();
   }
   ctx.restore();
+}
+
+// Use the free space beside the cube for small sets. Return to compact labels
+// if a point, tick, or control would be covered during rotation or zoom.
+function drawOrbitReadouts(ctx, points, width, height, active, muted, axisText) {
+  if (points.length < 1 || points.length > 6 || width < 840 || height < 360) return false;
+  const cardWidth = clamp(Math.round(width * .225), 202, 244);
+  const margin = Math.max(18, (width - 1200) / 2);
+  const edge = margin + cardWidth;
+  if (points.some(p => p.x < edge + 32 || p.x > width - edge - 32)) return false;
+  const sorted = [...points].sort((a, b) => a.x - b.x);
+  const split = Math.floor(sorted.length / 2) +
+    (sorted.length % 2 && sorted[Math.floor(sorted.length / 2)].x < width / 2 ? 1 : 0);
+  const labels = [];
+  for (const dir of [-1, 1]) {
+    const group = (dir < 0 ? sorted.slice(0, split) : sorted.slice(split)).sort((a,b) => a.y - b.y);
+    const top = dir < 0 ? 96 : 148;
+    const bottom = dir < 0 ? height - 145 : height - 48;
+    const gap = clamp(Math.round(height * .19), 72, 104);
+    if (bottom - top < (group.length - 1) * gap) return false;
+    let next = top;
+    for (let i = 0; i < group.length; i++) {
+      const p = group[i];
+      const center = clamp(p.y + (i - (group.length - 1) / 2) * 40, next, bottom - (group.length - 1 - i) * gap);
+      const left = dir < 0 ? margin : width - edge;
+      if (axisText.some(a => Math.abs(a.y - center) < 39 &&
+        a.x + a.half > left - 6 && a.x - a.half < left + cardWidth + 6)) return false;
+      labels.push({p, dir, left, center});
+      next = center + gap;
+    }
+  }
+
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (const {p, dir, left, center} of labels) {
+    const paint = modelPaint(p.m);
+    orbitLabelHits.push({left, right: left + cardWidth, center, point: p});
+    const end = dir < 0 ? edge : width - edge;
+    const bend = end - dir * Math.min(50, Math.abs(end - p.x) * .25);
+    const angle = Math.atan2(center - p.y, bend - p.x);
+    ctx.globalAlpha = muted(p) ? .22 : 1;
+    ctx.strokeStyle = paint;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(p.x + 12 * Math.cos(angle), p.y + 12 * Math.sin(angle));
+    ctx.lineTo(bend, center);
+    ctx.lineTo(end, center);
+    ctx.save();
+    ctx.globalAlpha *= .65;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.roundRect(left, center - 29, cardWidth, 58, 10);
+    ctx.fillStyle = '#111b24';
+    ctx.fill();
+    ctx.save();
+    ctx.globalAlpha *= active(p) ? .88 : .35;
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = paint;
+    ctx.beginPath();
+    ctx.arc(end, center, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
+    let name = p.m.name;
+    if (ctx.measureText(name).width > cardWidth - 24) {
+      // Keep the variant suffix, which often distinguishes adjacent points.
+      let cut = Math.floor(name.length * .55);
+      const tail = name.slice(-Math.min(14, name.length - cut));
+      while (cut > 0 && ctx.measureText(name.slice(0, cut) + '…' + tail).width > cardWidth - 24) cut--;
+      name = name.slice(0, cut) + '…' + tail;
+    }
+    ctx.fillText(name, left + 13, center - 10, cardWidth - 26);
+    ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = '#c0cdd8';
+    const time = p.m.time > 0 && p.m.time < .01 ? '<0.01' : fmt(p.m.time);
+    const values = `智慧 ${fmt(p.m.score)}   ·   ${chartCost(p.m.cost)}   ·   ${time} 分`;
+    ctx.fillText(values, left + 13, center + 11, cardWidth - 26);
+  }
+  ctx.restore();
+  return true;
 }
 
 // Place labels in screen space. Skip occupied areas and reserve room for the view controls.
 function paintOrbitNames(ctx, points, width, height, active, muted, axisText) {
   const mode = $('nameDisplay').value;
   if (mode === 'off') return;
+  if (drawOrbitReadouts(ctx, points, width, height, active, muted, axisText)) return;
   ctx.save();
   const small = width < 560;
   const limit = mode === 'all' ? Infinity : small ? 5 : 10;
   const maxWidth = small ? 124 : 226;
-  ctx.font = (small ? '11px' : '12px') + ' Inter, system-ui, sans-serif';
+  ctx.font = (small ? '11px' : '500 13px') + ' Inter, system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const boxes = points.map(p => [p.x - 10, p.y - 10, p.x + 10, p.y + 10]);
@@ -419,7 +504,7 @@ function paintOrbitNames(ctx, points, width, height, active, muted, axisText) {
     ctx.stroke();
     ctx.beginPath();
     ctx.roundRect(x, y, w, 24, 5);
-    ctx.fillStyle = '#141b22ef';
+    ctx.fillStyle = '#10191ff5';
     ctx.fill();
     ctx.strokeStyle = active(p) ? paint : '#364450';
     ctx.stroke();
