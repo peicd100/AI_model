@@ -6,7 +6,7 @@
   <meta name="description" content="比較 Artificial Analysis 的模型智慧指數、使用成本與效率。">
   <meta name="theme-color" content="#0d1115">
   <title>Model Lens｜模型效能分析</title>
-  <link rel="stylesheet" href="./workspace.css?v=lens3">
+  <link rel="stylesheet" href="./workspace.css?v=lens3a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2360efc6%22%20stroke-width%3D%222.5%22%20transform%3D%22rotate%2836%2020%2020%29%22%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%2220%22%20rx%3D%229.5%22%20ry%3D%2216.5%22/%3E%3Cellipse%20cx%3D%2223%22%20cy%3D%2220%22%20rx%3D%229.5%22%20ry%3D%2216.5%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%229%22%20r%3D%224.7%22%20fill%3D%22%2360efc6%22%20stroke%3D%22%2310161a%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
 </head>
 <body>
@@ -220,7 +220,7 @@ SOFTWARE.
             </details>
           </div>
           </div>
-          <div id="orbitEmpty" class="plot-window plot-empty">勾選模型後顯示三維散點圖。</div>
+          <div id="orbitEmpty" class="plot-window plot-empty">正在讀取模型資料</div>
           <div class="plot-meta">
             <div id="orbitLegend" class="plot-legend"></div>
             <p id="orbitCount" class="side-note"></p>
@@ -2480,7 +2480,7 @@ function renderOrbit(pick) {
   $('orbitLegend').hidden = !data.length;
   $('orbitCount').textContent = data.length
     ? `已繪製 ${data.length} 個模型${pick.length > data.length ? `，${pick.length - data.length} 個缺少三維所需數值` : ''}`
-    : pick.length ? '所選模型缺少成本、時間或智慧指數，可切換平面視圖。' : '勾選模型後顯示三維散點圖。';
+    : '';
   $('orbitEmpty').hidden = !!data.length;
   orbitCanvas.hidden = !data.length;
   paintPlotEmphasis();
