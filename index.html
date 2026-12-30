@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="比較 Artificial Analysis 的模型智慧指數、使用成本與效率。">
-  <meta name="theme-color" content="#0d1115">
+  <meta name="theme-color" content="#101012">
   <title>Model Lens｜模型效能分析</title>
-  <link rel="stylesheet" href="./workspace.css?v=lens3a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2360efc6%22%20stroke-width%3D%222.5%22%20transform%3D%22rotate%2836%2020%2020%29%22%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%2220%22%20rx%3D%229.5%22%20ry%3D%2216.5%22/%3E%3Cellipse%20cx%3D%2223%22%20cy%3D%2220%22%20rx%3D%229.5%22%20ry%3D%2216.5%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%229%22%20r%3D%224.7%22%20fill%3D%22%2360efc6%22%20stroke%3D%22%2310161a%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./workspace.css?v=studio1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2036%2036%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%23121214%22/%3E%3Cg%20transform%3D%22rotate%2836%2018%2018%29%22%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M10%204.14a16%2016%200%200%200%200%2027.72Z%22/%3E%3Crect%20x%3D%2212.5%22%20y%3D%222%22%20width%3D%225%22%20height%3D%2232%22%20rx%3D%222.5%22/%3E%3Crect%20x%3D%2220%22%20y%3D%222.7%22%20width%3D%224%22%20height%3D%2230.6%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M26.5%204.45a16%2016%200%200%201%200%2027.1Z%22/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
@@ -46,41 +46,46 @@ SOFTWARE.
     <div class="masthead">
       <div class="identity">
         <a class="brand" href="#main">
-          <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(36 20 20)"><ellipse cx="14" cy="20" rx="9.5" ry="16.5"/><ellipse cx="23" cy="20" rx="9.5" ry="16.5"/></g><circle cx="32" cy="9" r="4.7" fill="currentColor" stroke="#10161a" stroke-width="2"/></svg>
+          <svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(36 18 18)" fill="currentColor"><path d="M10 4.14a16 16 0 0 0 0 27.72Z"/><rect x="12.5" y="2" width="5" height="32" rx="2.5"/><rect x="20" y="2.7" width="4" height="30.6" rx="2"/><path d="M26.5 4.45a16 16 0 0 1 0 27.1Z"/></g></svg>
           <h1>Model Lens</h1>
         </a>
-        <button type="button" id="toggleSidebar" class="icon" aria-label="切換篩選模型側欄" title="切換篩選模型側欄" aria-controls="setup" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16"/></svg></button>
       </div>
       <nav aria-label="頁內導覽">
         <a href="#chart" class="current"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 4 3 6-8"/></svg>模型分析</a>
         <a href="#database"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 10v10"/></svg>模型資料</a>
       </nav>
-    <div class="source-desk" role="group" aria-label="資料來源與擷取">
-      <details class="source-details">
-        <summary aria-label="資料來源、連線狀態與說明">
-          <span class="source-label">
-            <svg class="source-glyph" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="4" rx="6" ry="2.4"/><path d="M4 4v10c0 3.2 12 3.2 12 0V4M4 9c0 3.2 12 3.2 12 0"/></svg>
-            <strong>Artificial Analysis</strong>
-          </span>
-          <span id="connectionSummary" class="connection-summary" role="status" aria-live="polite">準備連線</span>
-          <i class="source-chevron" aria-hidden="true"></i>
-        </summary>
-        <div class="source-body">
-          <label for="sourceType">資料來源</label>
-          <select id="sourceType"><option value="web">原網頁即時表格</option></select>
-          <div id="status" class="status" role="status">準備連線至 Artificial Analysis。</div>
-          <label class="checks auto"><input id="auto" type="checkbox">每 15 分鐘更新</label>
-          <div class="source-explainer">
-            <p>原網頁模式先連線至 Artificial Analysis。若直連失敗，改用 Jina Reader 讀取公開頁面，兩者皆不傳送 API 金鑰。</p>
-            <p>若來源改版或連線受到限制，擷取狀態會顯示原因。</p>
-            <p>商用或對外散布資料前，請確認 Artificial Analysis 的使用規範。</p>
+      <div class="source-desk" role="group" aria-label="資料來源與擷取">
+        <details class="source-details">
+          <summary aria-label="資料來源、連線狀態與說明">
+            <span class="source-label">
+              <strong>Artificial Analysis</strong>
+            </span>
+            <span id="connectionSummary" class="connection-summary" role="status" aria-live="polite">準備連線</span>
+            <i class="source-chevron" aria-hidden="true"></i>
+          </summary>
+          <div class="source-body">
+            <label for="sourceType">資料來源</label>
+            <select id="sourceType"><option value="web">原網頁即時表格</option></select>
+            <div id="status" class="status" role="status">準備連線至 Artificial Analysis。</div>
+            <label class="checks auto"><input id="auto" type="checkbox">每 15 分鐘更新</label>
+            <div class="source-explainer">
+              <p>原網頁模式先連線至 Artificial Analysis。若直連失敗，改用 Jina Reader 讀取公開頁面，兩者皆不傳送 API 金鑰。</p>
+              <p>若來源改版或連線受到限制，擷取狀態會顯示原因。</p>
+              <p>商用或對外散布資料前，請確認 Artificial Analysis 的使用規範。</p>
+            </div>
           </div>
-        </div>
-      </details>
-      <button type="button" class="primary" id="refresh" title="重新擷取" aria-label="重新擷取">重新擷取</button>
-    </div>
-
-
+        </details>
+        <button type="button" class="primary" id="refresh" title="重新擷取" aria-label="重新擷取">重新擷取</button>
+      </div>
+      <div class="global-actions">
+        <button type="button" id="toggleSidebar" aria-label="切換篩選模型" title="篩選模型" aria-controls="setup" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+          <span>篩選</span><b id="filterCount" aria-hidden="true"></b>
+        </button>
+        <a class="chart-jump" href="#database" aria-label="選擇模型" title="選擇模型">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>選擇模型</span>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -92,153 +97,154 @@ SOFTWARE.
         <div class="counts" role="status">符合 <strong id="total">—</strong> 個</div>
         <button type="button" id="closeSidebar" class="icon" aria-label="關閉篩選" title="關閉篩選"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
       </div>
+      <div class="provider-field">
+        <button id="providerToggle" type="button" aria-expanded="false" aria-controls="providerPanel">
+          <span id="providerIcons" aria-hidden="true"></span>供應商
+          <b id="providerCount"></b><i class="source-chevron" aria-hidden="true"></i>
+        </button>
+        <section class="providers" id="providerPanel" hidden aria-labelledby="providerTitle">
+          <div class="between">
+            <h3 id="providerTitle">供應商</h3>
+            <button id="providerAll" class="link" type="button">全選</button>
+          </div>
+          <div id="providers"></div>
+          <button class="link" id="providerPair" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-8z"/></svg>只選 OpenAI + Anthropic</button>
+        </section>
+      </div>
+      <form id="termsForm" role="search" aria-label="依模型名稱篩選">
+        <div class="search-box">
+          <label for="search">包含<span class="sr-only">字串</span></label>
+          <input id="search" type="search" aria-describedby="filterHelp" placeholder="GPT, Claude" autocomplete="off">
+          <kbd>/</kbd>
+          <div class="view-segments term-mode" id="match" role="radiogroup" aria-label="包含條件">
+            <label title="符合任一字串就包含"><input type="radio" name="match" value="any" checked><span><span class="sr-only">任一 </span>OR</span></label>
+            <label title="符合所有字串才包含"><input type="radio" name="match" value="all"><span><span class="sr-only">全部 </span>AND</span></label>
+          </div>
+        </div>
+        <div class="search-box">
+          <label for="exclude">排除<span class="sr-only">字串</span></label>
+          <input id="exclude" type="search" aria-describedby="filterHelp" placeholder="mini, beta" autocomplete="off">
+          <div class="view-segments term-mode" id="excludeMatch" role="radiogroup" aria-label="排除條件">
+            <label title="符合任一字串就排除"><input type="radio" name="excludeMatch" value="any" checked><span><span class="sr-only">任一 </span>OR</span></label>
+            <label title="符合所有字串才排除"><input type="radio" name="excludeMatch" value="all"><span><span class="sr-only">全部 </span>AND</span></label>
+          </div>
+        </div>
+        <p id="filterHelp" class="side-note">用逗號分隔，不分大小寫。OR 符合任一個，AND 全部符合。</p>
+      </form>
       <div class="follow-setting">
         <label class="frontier-toggle follow">
           <span>圖表跟隨篩選</span><input id="follow" type="checkbox" role="switch" aria-describedby="followHint">
         </label>
         <p id="followHint" class="side-note"></p>
       </div>
-      <form id="termsForm" role="search" aria-label="依模型名稱篩選">
-        <div class="between term-row">
-          <label for="search">包含字串</label>
-          <div class="view-segments term-mode" id="match" role="radiogroup" aria-label="包含條件">
-            <label title="符合任一字串就包含"><input type="radio" name="match" value="any" checked><span>任一 OR</span></label>
-            <label title="符合所有字串才包含"><input type="radio" name="match" value="all"><span>全部 AND</span></label>
-          </div>
-        </div>
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg>
-          <input id="search" type="search" aria-describedby="filterHelp" placeholder="例如 GPT, Claude" autocomplete="off">
-          <kbd>/</kbd>
-        </div>
-        <div class="between term-row">
-          <label for="exclude">排除字串</label>
-          <div class="view-segments term-mode" id="excludeMatch" role="radiogroup" aria-label="排除條件">
-            <label title="符合任一字串就排除"><input type="radio" name="excludeMatch" value="any" checked><span>任一 OR</span></label>
-            <label title="符合所有字串才排除"><input type="radio" name="excludeMatch" value="all"><span>全部 AND</span></label>
-          </div>
-        </div>
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M7 12h10"/></svg>
-          <input id="exclude" type="search" aria-describedby="filterHelp" placeholder="例如 mini, beta" autocomplete="off">
-        </div>
-        <p id="filterHelp" class="side-note">用逗號分隔，不分大小寫</p>
-      </form>
-      <section class="providers" aria-labelledby="providerTitle">
-        <div class="between">
-          <h3 id="providerTitle">供應商</h3>
-          <button id="providerAll" class="link" type="button">全選</button>
-        </div>
-        <div id="providers"></div>
-        <button class="link" id="providerPair" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-8z"/></svg>只選 OpenAI + Anthropic</button>
-      </section>
     </div>
     <div class="side-bottom">
-      <button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg>重設篩選</button>
+      <button id="reset" class="icon" type="button" title="重設篩選" aria-label="重設篩選"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg><span>重設篩選</span></button>
       <button type="button" id="manageViews" class="icon" aria-label="儲存與載入分析配置" title="儲存與載入分析配置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4z"/></svg></button>
       <button id="showResults" type="button" class="primary">查看結果</button>
     </div>
   </aside>
   <main id="main">
-    <section id="chart" class="chart-panel" aria-labelledby="chartTitle">
-      <div class="chart-heading">
-        <div>
-          <h2 id="chartTitle">模型效能分析</h2>
-          <p id="scatterHelp">比較成本、時間與智慧指數，外圈標示有效前緣。</p>
-        </div>
-        <a class="chart-jump" href="#database"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h9M4 19h6M18 12v8m-4-4h8"/></svg>選擇模型</a>
-      </div>
+    <section id="chart" class="chart-panel" aria-labelledby="chartTitle" aria-describedby="scatterHelp">
       <div class="analysis-board" id="board">
-      <div class="board-head">
-      <form class="view-picker" id="viewPicker" aria-label="圖表設定">
-        <div class="view-segments" role="radiogroup" aria-label="圖表視圖">
-          <label><input type="radio" name="chartView" value="orbit" checked><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 7 4v8l-7 4-7-4V6zM3 6l7 4 7-4M10 10v8"/></svg>3D 總覽</span></label>
-          <label><input type="radio" name="chartView" value="cost"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2v15h15M7 12h2m2-4h2m1-3h2"/></svg>成本 × 智慧</span></label>
-          <label><input type="radio" name="chartView" value="time"><span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="6.5"/><path d="M10 7v4l3 1M8 2h4"/></svg>時間 × 智慧</span></label>
-        </div>
-      </form>
-      <div id="orbitToolbar" class="plot-toolbar">
-        <label class="frontier-toggle"><input id="orbitFrontierFocus" type="checkbox"><span>聚焦有效前緣</span></label>
-        <div class="plot-controls" role="group" aria-label="三維圖縮放">
-          <button id="orbitOut" type="button" aria-label="縮小三維圖" disabled>−</button>
-          <output id="orbitScale" aria-label="三維圖縮放比例">100%</output>
-          <button id="orbitIn" type="button" aria-label="放大三維圖" disabled>+</button>
-          <button type="button" id="orbitFit" class="icon" aria-label="置中" title="置中" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
-          <button type="button" id="orbitReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
-        </div>
-      </div>
-      <div id="costToolbar" class="plot-toolbar" hidden>
-          <label class="frontier-toggle"><input id="frontierFocus" type="checkbox"><span>聚焦有效前緣</span></label>
-          <div class="plot-controls" role="group" aria-label="散點圖縮放">
-            <button type="button" id="plotOut" aria-label="縮小散點圖" disabled>−</button>
-            <output id="plotScale" aria-label="縮放比例">100%</output>
-            <button type="button" id="plotIn" aria-label="放大散點圖" disabled>+</button>
-            <button type="button" id="plotReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+        <div id="chartMeasure" aria-hidden="true"></div>
+        <div class="board-head">
+          <div class="chart-heading">
+            <div>
+              <h2 id="chartTitle">模型效能分析</h2>
+              <span id="chartSource"></span>
+              <p id="scatterHelp" class="sr-only">比較成本、時間與智慧指數，外圈標示有效前緣。</p>
+            </div>
           </div>
-      </div>
-        <div id="timeToolbar" class="plot-toolbar" hidden>
-          <label class="frontier-toggle"><input id="timeFrontierFocus" type="checkbox"><span>聚焦有效前緣</span></label>
-          <div class="plot-controls" role="group" aria-label="任務時間圖縮放">
-            <button type="button" id="timePlotOut" aria-label="縮小任務時間圖" disabled>−</button>
-            <output id="timePlotScale" aria-label="縮放比例">100%</output>
-            <button type="button" id="timePlotIn" aria-label="放大任務時間圖" disabled>+</button>
-            <button type="button" id="timePlotReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+          <form class="view-picker" id="viewPicker" aria-label="圖表設定">
+            <div class="view-segments" role="radiogroup" aria-label="圖表視圖">
+              <label><input type="radio" name="chartView" value="orbit" checked><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 7 4v8l-7 4-7-4V6zM3 6l7 4 7-4M10 10v8"/></svg>3D 總覽</span></label>
+              <label><input type="radio" name="chartView" value="cost"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2v15h15M7 12h2m2-4h2m1-3h2"/></svg>成本 × 智慧</span></label>
+              <label><input type="radio" name="chartView" value="time"><span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="6.5"/><path d="M10 7v4l3 1M8 2h4"/></svg>時間 × 智慧</span></label>
+            </div>
+          </form>
+          <div id="orbitToolbar" class="plot-toolbar">
+            <label class="frontier-toggle"><input id="orbitFrontierFocus" type="checkbox"><span>聚焦有效前緣</span></label>
+            <div class="plot-controls" role="group" aria-label="三維圖縮放">
+              <button id="orbitOut" type="button" aria-label="縮小三維圖" disabled>−</button>
+              <output id="orbitScale" aria-label="三維圖縮放比例">100%</output>
+              <button id="orbitIn" type="button" aria-label="放大三維圖" disabled>+</button>
+              <button type="button" id="orbitFit" class="icon" aria-label="置中" title="置中" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
+              <button type="button" id="orbitReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+            </div>
           </div>
-        </div>
-        <div class="board-actions">
-          <button type="button" id="openSettings" class="icon" aria-label="圖表設定" title="圖表設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M17 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></button>
-          <button type="button" id="full" class="icon" aria-label="全螢幕" title="全螢幕" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
-        </div>
-      </div>
-      <div class="analysis-content">
-        <div id="scatter" class="chart-area" hidden></div>
-        <div id="timeScatter" class="chart-area" hidden></div>
-        <div id="orbitPanel" class="chart-area">
-          <div class="orbit-viewport">
-          <canvas id="orbitCanvas" tabindex="0" role="application" aria-label="三維散點圖，成本、智慧指數與每任務時間" aria-describedby="orbitAxisNames orbitHelp orbitKeys" hidden></canvas>
-          <div id="orbitAxisKey" class="orbit-axis-key" hidden>
-            <canvas id="orbitAxisGlyph" aria-hidden="true"></canvas>
-            <ul id="orbitAxisNames" aria-label="三維座標軸">
-              <li data-axis="cost">成本<small>USD</small></li>
-              <li data-axis="score">智慧指數</li>
-              <li data-axis="time">時間<small>分鐘</small></li>
-            </ul>
-          </div>
-          <div id="orbitCube" hidden>
-            <svg id="orbitCubeSvg" viewBox="0 0 90 90" role="group" aria-label="視角方塊"></svg>
-            <details id="orbitViewMenu">
-              <summary>視角</summary>
-              <div class="orbit-view-options">
-                <button type="button" data-orbit-view="iso">等角</button>
-                <button type="button" data-orbit-view="front">前</button>
-                <button type="button" data-orbit-view="back">後</button>
-                <button type="button" data-orbit-view="left">左</button>
-                <button type="button" data-orbit-view="right">右</button>
-                <button type="button" data-orbit-view="top">上</button>
-                <button type="button" data-orbit-view="bottom">下</button>
+          <div id="costToolbar" class="plot-toolbar" hidden>
+              <label class="frontier-toggle"><input id="frontierFocus" type="checkbox"><span>聚焦有效前緣</span></label>
+              <div class="plot-controls" role="group" aria-label="散點圖縮放">
+                <button type="button" id="plotOut" aria-label="縮小散點圖" disabled>−</button>
+                <output id="plotScale" aria-label="縮放比例">100%</output>
+                <button type="button" id="plotIn" aria-label="放大散點圖" disabled>+</button>
+                <button type="button" id="plotReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
               </div>
+          </div>
+          <div id="timeToolbar" class="plot-toolbar" hidden>
+            <label class="frontier-toggle"><input id="timeFrontierFocus" type="checkbox"><span>聚焦有效前緣</span></label>
+            <div class="plot-controls" role="group" aria-label="任務時間圖縮放">
+              <button type="button" id="timePlotOut" aria-label="縮小任務時間圖" disabled>−</button>
+              <output id="timePlotScale" aria-label="縮放比例">100%</output>
+              <button type="button" id="timePlotIn" aria-label="放大任務時間圖" disabled>+</button>
+              <button type="button" id="timePlotReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+            </div>
+          </div>
+          <div class="board-actions">
+            <button type="button" id="openSettings" class="icon" aria-label="圖表設定" title="圖表設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M17 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></button>
+            <button type="button" id="full" class="icon" aria-label="全螢幕" title="全螢幕" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+          </div>
+        </div>
+        <div class="analysis-content">
+          <div id="scatter" class="chart-area" hidden></div>
+          <div id="timeScatter" class="chart-area" hidden></div>
+          <div id="orbitPanel" class="chart-area">
+            <div class="orbit-viewport">
+            <canvas id="orbitCanvas" tabindex="0" role="application" aria-label="三維散點圖，成本、智慧指數與每任務時間" aria-describedby="orbitAxisNames orbitHelp orbitKeys" hidden></canvas>
+            <div id="orbitAxisKey" class="orbit-axis-key" hidden>
+              <canvas id="orbitAxisGlyph" aria-hidden="true"></canvas>
+              <ul id="orbitAxisNames" aria-label="三維座標軸">
+                <li data-axis="cost">成本<small>USD</small></li>
+                <li data-axis="score">智慧指數</li>
+                <li data-axis="time">時間<small>分鐘</small></li>
+              </ul>
+            </div>
+            <div id="orbitCube" hidden>
+              <svg id="orbitCubeSvg" viewBox="0 0 90 90" role="group" aria-label="視角方塊"></svg>
+              <details id="orbitViewMenu">
+                <summary>視角</summary>
+                <div class="orbit-view-options">
+                  <button type="button" data-orbit-view="iso">等角</button>
+                  <button type="button" data-orbit-view="front">前</button>
+                  <button type="button" data-orbit-view="back">後</button>
+                  <button type="button" data-orbit-view="left">左</button>
+                  <button type="button" data-orbit-view="right">右</button>
+                  <button type="button" data-orbit-view="top">上</button>
+                  <button type="button" data-orbit-view="bottom">下</button>
+                </div>
+              </details>
+            </div>
+            </div>
+            <div id="orbitEmpty" class="plot-window plot-empty">正在讀取模型資料</div>
+            <div class="plot-meta">
+              <div id="orbitLegend" class="plot-legend"></div>
+              <p id="orbitCount" class="side-note"></p>
+            </div>
+            <p id="orbitHelp" class="side-note plot-explainer">左鍵旋轉，右鍵平移，滾輪縮放，雙擊模型聚焦。</p>
+            <details class="plot-help side-note">
+              <summary>操作與圖例說明</summary>
+              <p id="orbitKeys">方向鍵切換模型，Shift＋方向鍵旋轉，Ctrl＋Shift＋方向鍵平移。＋／− 縮放，F 置中，0 重設。Enter 固定模型，Esc 解除固定。觸控可單指旋轉、雙指平移與縮放。</p>
+              <p>點選圖例可切換供應商。對於有效前緣上的模型，沒有其他圖中模型能同時達到成本不高、時間不長、智慧指數不低，且至少一項更好。</p>
             </details>
           </div>
+          <div id="pinnedStrip" hidden>
+            <span id="pinnedSummary"></span>
+            <button id="pinSelection" type="button"></button>
+            <button id="pinnedRow" type="button">查看資料列</button>
+            <button id="unpinModel" type="button">解除固定</button>
           </div>
-          <div id="orbitEmpty" class="plot-window plot-empty">正在讀取模型資料</div>
-          <div class="plot-meta">
-            <div id="orbitLegend" class="plot-legend"></div>
-            <p id="orbitCount" class="side-note"></p>
-          </div>
-          <p id="orbitHelp" class="side-note plot-explainer">左鍵旋轉，右鍵平移，滾輪縮放，雙擊模型聚焦。</p>
-          <details class="plot-help side-note">
-            <summary>操作與圖例說明</summary>
-            <p id="orbitKeys">方向鍵切換模型，Shift＋方向鍵旋轉，Ctrl＋Shift＋方向鍵平移。＋／− 縮放，F 置中，0 重設。Enter 固定模型，Esc 解除固定。觸控可單指旋轉、雙指平移與縮放。</p>
-            <p>點選圖例可切換供應商。對於有效前緣上的模型，沒有其他圖中模型能同時達到成本不高、時間不長、智慧指數不低，且至少一項更好。</p>
-          </details>
         </div>
-        <div id="pinnedStrip" hidden>
-          <span id="pinnedSummary"></span>
-          <button id="pinSelection" type="button"></button>
-          <button id="pinnedRow" type="button">查看資料列</button>
-          <button id="unpinModel" type="button">解除固定</button>
-        </div>
-      </div>
       </div>
     </section>
 
@@ -342,7 +348,7 @@ SOFTWARE.
 
 'use strict';
 const SOURCE='https://artificialanalysis.ai/providers/';
-const SOURCES=[['openai','OpenAI','#68baff'],['anthropic','Anthropic','#ffa278'],['google','Google','#84d9bd'],['deepseek','DeepSeek','#c6a5ed'],['meta','Meta','#e4cc81']];
+const SOURCES=[['openai','OpenAI','#84b6ff'],['anthropic','Anthropic','#ffa076'],['google','Google','#84d9bd'],['deepseek','DeepSeek','#c6a5ed'],['meta','Meta','#e4cc81']];
 const $=id=>document.getElementById(id),color=p=>SOURCES.find(s=>s[1]===p)?.[2]||'#acb8b2';
 const MODEL_PALETTE = [
   '#f0c567', '#9e9bf3', '#7fd9da', '#ec8dae', '#aad879', '#f7a26b',
@@ -442,7 +448,7 @@ function chartLegend(data) {
   const distinct = [...families.values()];
   const details = distinct.length > 1 && distinct.length <= 8
     ? distinct.map(({name, model}) => `<span class="model-color-key"><i style="background:${modelPaint(model)}"></i>${esc(name)}</span>`).join('')
-    : distinct.length > 8 ? '<span class="color-key-note">點位依模型系列配色；移到點上查看名稱</span>' : '';
+    : distinct.length > 8 ? '<span class="color-key-note">依模型系列配色，移到點上查看名稱</span>' : '';
   return providerLegend + details + '<span><i class="front-ring"></i>有效前緣</span>';
 }
 
@@ -2041,7 +2047,7 @@ function updateChartEmptyState() {
       ? empty('目前無法載入模型', '可展開上方的連線紀錄，或按「重新擷取」再試一次。')
       : empty('正在讀取模型資料', '資料來源回應後，圖表會自動更新。');
   } else if ($('follow').checked && !currentVisible.length) {
-    panel.innerHTML = empty('沒有符合條件的模型', '調整左側篩選條件，或按「重設篩選」。');
+    panel.innerHTML = empty('沒有符合條件的模型', '調整篩選條件，或按「重設篩選」。');
   } else if (!$('follow').checked && !selected.size) {
     panel.innerHTML = empty('選擇要繪製的模型', '在下方資料表勾選模型，即可查看圖上的位置。');
   } else if (view === 'orbit') {
@@ -2535,20 +2541,20 @@ function drawOrbit() {
       from[(axis + 1) % 3] = sideA;
       from[(axis + 2) % 3] = sideB;
       const to = [...from]; to[axis] = .5;
-      line(from, to, '#57708099');
+      line(from, to, '#aaaabb73');
     }
   }
   // Grid lines share the same quarter divisions as the axis marks.
   for (let step = 1; step < 8; step++) {
     const v = step / 8 - .5;
-    const ink = step % 2 ? '#88afc018' : '#88afc038';
+    const ink = step % 2 ? '#d7d9ef13' : '#d7d9ef2e';
     line([v, -.5, -.5], [v, -.5, .5], ink);
     line([-.5, -.5, v], [.5, -.5, v], ink);
     if (step % 2 === 0) {
       line([-.5, v, -.5], [.5, v, -.5], ink);
       line([-.5, v, -.5], [-.5, v, .5], ink);
-      line([v, -.5, -.5], [v, .5, -.5], '#88afc01c');
-      line([-.5, -.5, v], [-.5, .5, v], '#88afc01c');
+      line([v, -.5, -.5], [v, .5, -.5], '#d7d9ef20');
+      line([-.5, -.5, v], [-.5, .5, v], '#d7d9ef20');
     }
   }
   const axisText = [];
@@ -2562,7 +2568,7 @@ function drawOrbit() {
     const end = [...origin];
     end[axis] = .5;
     ctx.lineWidth = 1.4;
-    line(origin, end, ['#ef9a80','#6edbb7','#86b6ff'][axis]);
+    line(origin, end, ['#edac9e','#98e5cc','#a4bffe'][axis]);
     ctx.lineWidth = 1;
     const a = project(origin), b = project(end);
     const mid = project([0, 0, 0]);
@@ -2573,7 +2579,7 @@ function drawOrbit() {
     const nx = perpendicular.x / length * sign, ny = perpendicular.y / length * sign;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#b2c7d2';
+    ctx.fillStyle = '#bdbdc8';
     ctx.font = (width > 600 ? '11px' : '10px') + ' Consolas, monospace';
     const ticks = axis === 1 && length > 180 ? [0, .25, .5, .75, 1]
       : length >= 120 ? [0, .5, 1] : [0, 1];
@@ -2606,9 +2612,9 @@ function drawOrbit() {
   const drawPoint = point => {
     const emphasized = active(point);
     ctx.globalAlpha = muted(point) ? .17 : 1;
-    const size = emphasized ? 8 : ordered.length > 30 ? 4.2 : 6.5;
+    const size = emphasized ? 8 : ordered.length > 30 ? 4 : 7;
     ctx.shadowColor = modelPaint(point.m);
-    ctx.shadowBlur = emphasized ? 17 : ordered.length > 30 ? 0 : 10;
+    ctx.shadowBlur = emphasized ? 18 : ordered.length > 30 ? 0 : 9;
     ctx.strokeStyle = modelPaint(point.m);
     if (point.front || emphasized) {
       ctx.beginPath();
@@ -2621,7 +2627,7 @@ function drawOrbit() {
     ctx.fillStyle = modelPaint(point.m);
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#111a23';
+    ctx.strokeStyle = '#121216';
     ctx.lineWidth = 1.25;
     ctx.stroke();
     if (ordered.length <= 10 || emphasized) {
@@ -2649,7 +2655,7 @@ function drawOrbit() {
       ctx.moveTo(x, y - 8);
       ctx.lineTo(x, y + 8);
       ctx.lineWidth = 1;
-      ctx.strokeStyle = '#c1dcd1';
+      ctx.strokeStyle = '#e3e3e6';
       ctx.stroke();
     }
   }
@@ -2884,7 +2890,7 @@ function drawViewCube(project) {
       return [45 + point.x * 49, 45 + point.y * 49].join(',');
     });
     face.polygon.setAttribute('points', corners.join(' '));
-    face.polygon.setAttribute('fill', ['#1e3944','#385c64','#24424c'][face.axis]);
+    face.polygon.setAttribute('fill', ['#26262c','#44444d','#323239'][face.axis]);
     face.text.setAttribute('x', 45 + position.x * 49);
     face.text.setAttribute('y', 45 + position.y * 49);
     face.text.toggleAttribute('hidden', position.depth < .12);
@@ -3109,6 +3115,6 @@ window.addEventListener('pagehide', () => {
 });
 $('export').onclick=()=>{let data=chosen().length?chosen():visible();if(!data.length)return notify('尚無可匯出的資料');const api=loadedMode==='api',lines=[['Provider','Model','Intelligence',api?'Blended USD per 1M tokens (3:1)':'USD per task',api?'Output tokens per second':'Minutes per task','Latency seconds',api?'Output USD per 1M tokens':'Error percent','Context','Fetched at','Source'],...data.map(m=>[m.provider,m.name,m.score,m.cost,api?m.speed:m.time,m.latency,api?m.output:m.error,m.context,lastFetched.toISOString(),m.source])];const csv='\ufeff'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""').replace(/^[=+@\-\t\r]/,"'")+'"').join(',')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='model-lens-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('已匯出 '+data.length+' 個模型，不含 API 金鑰')};
   </script>
-  <script src="./workspace.js?v=lens3"></script>
+  <script src="./workspace.js?v=studio1"></script>
 </body>
 </html>
