@@ -188,6 +188,7 @@ input[type=checkbox]:not(.frontier-toggle input):checked { border-color: var(--a
 }
 /* A single stage, with the plot extending to the edges of the window. */
 #main { padding-bottom: var(--dock); }
+#chart { overflow-anchor: none; }
 .analysis-board {
   --stage-height: clamp(366px,100dvh - var(--bar) - var(--filters) - var(--tools) - 84px - var(--dock),1060px);
   position: relative; background: var(--plot);
@@ -205,6 +206,7 @@ input[type=checkbox]:not(.frontier-toggle input):checked { border-color: var(--a
 .plot-controls button { min-width: 34px; height: 33px; min-height: 33px; font-size: 17px; padding: 0; border: 0; background: transparent; border-radius: 6px; }
 .plot-controls .icon { color: #d3d3dc; }
 #orbitFit,#timePlotReset,#plotReset { border-left: 1px solid var(--line); border-radius: 0 5px 5px 0; }
+#orbitFit { width: auto; padding-inline: 9px; font-size: 12px; gap: 5px; }
 .plot-controls svg { width: 16px; }
 .plot-controls output { font: 12px var(--digits); min-width: 5ch; text-align: center; }
 :is(#timeToolbar,#costToolbar) .plot-controls { left: auto; right: var(--pad); top: var(--tools); }
@@ -312,8 +314,9 @@ input[type=checkbox]:not(.frontier-toggle input):checked { border-color: var(--a
 .expanded #full { color: var(--accent); background: var(--accent-light); }
 body:has(dialog[open],.expanded),body.drawer { overflow: hidden; }
 #board.expanded { --stage-height: max(300px,100dvh - var(--tools) - 90px); }
-#board.expanded:has(#pinnedStrip:not([hidden])) { --stage-height: max(300px,100dvh - var(--tools) - 155px); }
+
 #pinnedStrip { padding-inline: var(--pad); color: var(--ink); }
+:is(#scatter,#timeScatter) #pinnedStrip { border-radius: 8px; padding-inline: 12px; }
 #pinnedStrip button { border-color: var(--control); }
 /* Model list */
 .panel { min-width: 0; }
@@ -397,7 +400,7 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8p
 .table-toolbar button { min-height: 33px; font-size: 13px; padding: 4px 10px; }
 .table-toolbar button:first-child { background: var(--accent); color: var(--page); }
 .table-toolbar button:first-child:hover { background: var(--accent-hover); color: var(--page); }
-.table-wrap { max-height: clamp(390px,100dvh - var(--bar) - var(--filters) - var(--dock) - 225px,800px); }
+.table-wrap { max-height: clamp(290px,100dvh - var(--bar) - var(--filters) - var(--dock) - 230px,800px); }
 .table-wrap th { background: var(--soft); font-size: 12px; }
 .table-wrap th[aria-sort] { background: var(--raised); }
 .table-wrap tr.selected { --row: #212128; }
@@ -512,7 +515,9 @@ dialog { background: #1b1b1f; }
   #termsForm input[type=search] { min-height: 38px; font-size: 16px; }
   .term-mode label > span { min-height: 38px; padding-inline: 9px; font-size: 12px; }
   #providerToggle { display: none; }
-  .providers { position: static; padding: 12px 0 0; width: 100%; max-height: none; border: none; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; background: transparent; }
+  #filterHelp span { display: block; }
+  #providers { margin-inline: 0; }
+  .providers { position: static; overflow: visible; padding: 12px 0 0; width: 100%; max-height: none; border: none; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; background: transparent; }
   #providers label,#providerPair { min-height: 44px; }
   .side-bottom { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); gap: 8px; }
   .side-bottom button,#closeSidebar { width: 42px; min-height: 42px; }
@@ -558,7 +563,8 @@ dialog { background: #1b1b1f; }
   #dock { gap: 8px; bottom: max(8px,env(safe-area-inset-bottom)); max-width: calc(100% - 16px); padding-inline: 10px; }
   #chips { padding-inline: 6px; }
   #clearDock { font-size: 12px; }
-  #pinnedStrip { padding: 10px; }
+  #pinnedStrip { padding: 10px; gap: 6px; }
+  #pinnedStrip button { padding-inline: 7px; }
   dialog { padding: 16px; }
   #toast { bottom: auto; top: calc(var(--bar) + 9px); right: 12px; }
 }
@@ -574,7 +580,7 @@ dialog { background: #1b1b1f; }
   .brand svg { width: 27px; height: 27px; }
   .chart-heading > div { display: grid; gap: 2px; }
   .chart-heading h2 { font-size: 17px; }
-  .orbit-axis-key { position: relative; height: 83px; width: 160px; margin: 0 auto; left: 0; }
+  .orbit-axis-key { position: relative; height: 83px; top: 6px; width: 160px; margin: 0 auto; left: 0; }
   .orbit-viewport:has(#orbitCanvas:not([hidden])) { padding-top: 57px; }
   #orbitCubeSvg { width: 51px; height: 51px; }
   #orbitViewMenu { font-size: 11px; }
