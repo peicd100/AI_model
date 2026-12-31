@@ -1,110 +1,117 @@
 'use strict';
 
-// Desktop layout preferences stay independent of the temporary mobile drawer.
-const compact = matchMedia('(max-width: 960px)');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const motionAllowed = () => !reducedMotion.matches && !$('reduceMotion').checked;
-let sidebarCollapsed = false;
-let dockFolded = false;
-
-// The same five checkboxes become an inline section in the compact drawer.
-const providerButton = $('providerToggle');
-const providerPanel = $('providerPanel');
-function showProviders(open) {
-  providerButton.setAttribute('aria-expanded', String(open));
-  providerPanel.hidden = !open;
-}
-providerButton.onclick = () => showProviders(providerPanel.hidden);
-function dismissProviders(event) {
-  if (!compact.matches && !providerPanel.hidden && !event.target.closest('.provider-field')) showProviders(false);
-}
-document.addEventListener('pointerdown', dismissProviders);
-document.addEventListener('focusin', dismissProviders);
-
-function setSidebar(open) {
-  showProviders(compact.matches);
-  const drawer = open && compact.matches;
-  const field = providerButton.parentElement;
-  const follow = $('follow').closest('.follow-setting');
-  const form = $('termsForm');
-  if (compact.matches && field.nextElementSibling === form) {
-    form.before(follow);
-    form.after(field);
-  } else if (!compact.matches && form.nextElementSibling === field) {
-    form.before(field);
-    form.after(follow);
-  }
-  if (!compact.matches) sidebarCollapsed = !open;
-  document.body.classList.toggle('collapsed', sidebarCollapsed);
-  document.body.classList.toggle('drawer', drawer);
+const compact = matchMedia('(max-width: 900px)');
+const motionAllowed = () => !$('reduceMotion').checked;
+let sidebarCollapsed = true, dockFolded = false;
+const pane = $('setup'), trigger = $('toggleSidebar'), edge = $('edge'), providerButton = $('providerToggle');
+let flyout = false, hideTimer = 0, opener = trigger;
+const isPanelTarget = node => node && (pane.contains(node)||trigger.contains(node)||edge.contains(node)||providerButton.contains(node));
+function setSidebar(open, temporary=false) {
+  clearTimeout(hideTimer);
+  const full = $('board').classList.contains('expanded');
+  if (full) open=false;
+  const mobile = compact.matches, drawer = open && mobile;
+  flyout = open && temporary && !mobile;
+  document.body.classList.toggle('pinned', open && !temporary && !mobile);
+  document.body.classList.toggle('drawer',drawer);
+  document.body.classList.toggle('peek',flyout);
+  pane.inert = !open;
+  pane.hidden = !open;
   $('shade').hidden = !drawer;
-  $('setup').inert = !open;
-  $('toggleSidebar').setAttribute('aria-expanded', String(open));
-  $('toggleSidebar').title = open ? '收合篩選模型' : '展開篩選模型';
-  for (const el of [document.querySelector('header'), $('main'), $('dock'), document.querySelector('.skip')]) el.inert = drawer;
-  if (drawer) $('closeSidebar').focus({preventScroll: true});
-  else if (!open && $('setup').contains(document.activeElement)) $('toggleSidebar').focus();
+  for(const el of [trigger,providerButton]) el.setAttribute('aria-expanded',String(open));
+  trigger.setAttribute('aria-pressed',String(!mobile && !sidebarCollapsed));
+  trigger.title = mobile?'篩選模型':sidebarCollapsed?'固定側欄':'自動隱藏側欄';
+  trigger.setAttribute('aria-label',trigger.title);
+  for(const el of [document.querySelector('header'),$('shortcutBar'),$('main'),$('dock'),edge,document.querySelector('.skip')]) el.inert = drawer || (full && el!==$('main'));
+  if(drawer) $('closeSidebar').focus({preventScroll:true});
 }
-function closeDrawer() {
+function restoreLayout(){
+  const field=$('termsForm');
+  if(compact.matches) {
+    if(field.parentNode!==$('drawerSearch')) $('drawerSearch').append(field);
+  } else if(field.parentNode!==$('shortcutBar')) {
+    providerButton.after(field);
+  }
+  setSidebar(!compact.matches&&!sidebarCollapsed);
+}
+function closeDrawer(){
+  if(!compact.matches && !sidebarCollapsed) {sidebarCollapsed=true;scheduleSavePreferences()}
   setSidebar(false);
-  $('toggleSidebar').focus({preventScroll: true});
+  (opener.offsetWidth ? opener : trigger).focus({preventScroll:true});
 }
-$('toggleSidebar').onclick = () => {
-  setSidebar($('setup').inert);
+function toggleSide(e) {
+  opener=e.currentTarget;
+  if(compact.matches) {setSidebar(pane.hidden);return}
+  if(opener===providerButton && !pane.hidden) {
+    if(flyout) closeDrawer();
+    else $('providerAll').focus();
+    return;
+  }
+  if(opener===providerButton) {setSidebar(true,true);$('providerAll').focus({preventScroll:true});return}
+  sidebarCollapsed=!sidebarCollapsed;
+  setSidebar(!sidebarCollapsed);
   scheduleSavePreferences();
-};
-for (const id of ['shade','closeSidebar','showResults']) $(id).onclick = closeDrawer;
-compact.onchange = () => {
-  if (!$('board').classList.contains('expanded')) setSidebar(!compact.matches && !sidebarCollapsed);
-  else showProviders(compact.matches);
-  syncSettings();
-};
+}
+trigger.onclick=providerButton.onclick=toggleSide;
+for(const id of ['shade','showResults','closeSidebar']) $(id).onclick=closeDrawer;
+function deferHide(){
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>{
+    if(!flyout||pane.matches(':hover')||edge.matches(':hover')||trigger.matches(':hover')||document.querySelector('dialog[open]'))return;
+    if(pane.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))return;
+    setSidebar(false);
+  },135);
+}
+for(const el of [trigger,edge,pane]){
+  el.addEventListener('pointerenter',e=>{
+    clearTimeout(hideTimer);
+    if(!compact.matches&&e.pointerType==='mouse'&&sidebarCollapsed&&pane.hidden&&!e.buttons&&!document.querySelector('dialog[open]')) {
+      opener=trigger;setSidebar(true,true);
+    }
+  });
+  el.addEventListener('pointerleave',deferHide);
+}
+document.addEventListener('pointerdown',e=>{
+  if(flyout&&!isPanelTarget(e.target)&&!e.target.closest('dialog'))setSidebar(false)
+});
+document.addEventListener('focusin',e=>{
+  if(flyout&&!isPanelTarget(e.target)&&!e.target.closest('dialog'))setSidebar(false)
+});
+$('profiles').addEventListener('close',()=>{if(flyout)deferHide()});
+compact.onchange=()=>{restoreLayout();syncSettings()};
 const sourceDetails = document.querySelector('.source-details');
 document.addEventListener('pointerdown', event => {
   if (!sourceDetails.contains(event.target)) sourceDetails.open = false;
   if (!$('orbitViewMenu').contains(event.target)) $('orbitViewMenu').open = false;
 });
-document.addEventListener('keydown', event => {
-  if (document.querySelector('dialog[open]') || event.isComposing) return;
-  const full = $('board').classList.contains('expanded');
-  if (event.key === 'Escape') {
-    if (!compact.matches && !providerPanel.hidden) {
-      event.stopPropagation();
-      showProviders(false);
-      providerButton.focus();
-      return;
-    }
-    if (full || $('orbitViewMenu').open) event.stopPropagation();
-    if (sourceDetails.open) sourceDetails.open = false;
-    else if ($('orbitViewMenu').open) $('orbitViewMenu').open = false;
-    else if (document.body.classList.contains('drawer')) closeDrawer();
-    else if (full) toggleFullscreen(false);
-    else { clearModelPin(); hidePlotTip(); }
-    return;
+document.addEventListener('keydown',event=>{
+  if(document.querySelector('dialog[open]')||event.isComposing)return;
+  const full=$('board').classList.contains('expanded');
+  if(event.key==='Escape'){
+    if(sourceDetails.open){sourceDetails.open=false;sourceDetails.querySelector('summary').focus()}
+    else if($('orbitViewMenu').open) $('orbitViewMenu').open=false;
+    else if(flyout||document.body.classList.contains('drawer')||(!pane.hidden&&pane.contains(event.target)))closeDrawer();
+    else if(full)toggleFullscreen(false);
+    else {clearModelPin();hidePlotTip();return}
+    event.stopPropagation();return;
   }
-  if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key === '/' && !full &&
-      !event.target.matches('input,select,textarea,[contenteditable]')) {
+  if(!event.ctrlKey&&!event.metaKey&&!event.altKey&&event.key==='/'&&!full&&!event.target.matches('input,select,textarea,[contenteditable]')){
     event.preventDefault();
-    setSidebar(true);
+    if(compact.matches){opener=trigger;setSidebar(true)}
+    if(!compact.matches)foldFilters(false);
     $('search').focus();
   }
-}, true);
-
-function syncFilters() {
+},true);
+function syncFilters(){
   const follow = $('follow').checked;
-  $('chartSource').textContent = follow ? '跟隨篩選' : '手動選取';
-  $('filterCount').textContent = models.length ? currentVisible.length : '';
-  $('toggleSidebar').setAttribute('aria-label', models.length ? '切換篩選模型，符合 ' + currentVisible.length + ' 個' : '切換篩選模型');
-  const names = [...providerSet];
-  const key = JSON.stringify(names);
-  if (providerButton.dataset.choice !== key) {
-    providerButton.dataset.choice = key;
-    $('providerIcons').innerHTML = names.slice(0, 2).map(providerMark).join('');
-    $('providerCount').textContent = names.length;
-    providerButton.title = names.join('、') || '尚未選取供應商';
-  }
-  $('followHint').textContent = follow ? '依目前的篩選結果繪圖' : '僅繪製手動選取的模型';
-  $('tableDescription').textContent = follow ? '勾選結果會保留，關閉跟隨後顯示。' : '勾選模型加入圖表，點擊名稱聚焦。';
+  $('chartSource').textContent = follow?'跟隨篩選':'手動選取';
+  const names=[...providerSet];
+  $('filterCount').textContent = currentVisible.length;
+  $('providerIcons').innerHTML=names.slice(0,2).map(providerMark).join('');
+  $('providerCount').textContent=names.length;
+  providerButton.title=(names.join('、')||'尚未選取供應商')+'，符合 '+currentVisible.length+' 個模型';
+  $('followHint').textContent=follow?'依目前的篩選結果繪圖':'僅繪製手動選取的模型';
+  $('tableDescription').textContent=follow?'關閉「圖表跟隨篩選」後，圖表會顯示你勾選的模型。':'勾選模型加入圖表，點選名稱即可聚焦。';
 }
 $('follow').onchange = () => {
   hiddenProviders.clear();
@@ -188,8 +195,7 @@ function toggleFullscreen(active) {
   $('full').querySelector('path').setAttribute('d', active
     ? 'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5' : 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
   for (const el of document.querySelectorAll('header,#dock,#database,footer,.skip')) el.inert = active;
-  $('setup').inert = active || compact.matches || sidebarCollapsed;
-  showProviders(compact.matches);
+  if (active) setSidebar(false); else restoreLayout();
   $('full').focus({preventScroll: true});
   renderChart();
 }
@@ -310,7 +316,7 @@ $('profileList').onclick = event => {
     tableWrap.scrollTop = 0;
     $('profiles').close();
     syncSettings();
-    setSidebar(!compact.matches && !sidebarCollapsed);
+    restoreLayout();
     renderProviders();
     render();
     scheduleSavePreferences();
@@ -374,7 +380,7 @@ $('board').addEventListener('dblclick', event => {
 
 function paintOrbitPlanes(ctx, project) {
   ctx.save();
-  const tints = ['#a7afda10', '#c4caff13', '#b2b7f208'];
+  const tints = [hue('#465BA911','#ADB9F40E'), hue('#596BB11D','#ADB9F418'), hue('#465BA908','#ADB9F406')];
   for (let axis = 0; axis < 3; axis++) {
     ctx.beginPath();
     for (const [u, v] of [[0,0],[0,1],[1,1],[1,0]]) {
@@ -413,76 +419,65 @@ function paintProjections(ctx, project, points, active) {
 // Use the free space beside the cube for small sets. Return to compact labels
 // if a point, tick, or control would be covered during rotation or zoom.
 function drawOrbitReadouts(ctx, points, width, height, active, muted, axisText) {
-  if (points.length < 1 || points.length > 6 || width < 840 || height < 360) return false;
-  const cardWidth = clamp(Math.round(width * .213), 194, 252);
-  const margin = Math.max(26, Math.round(width * .075) - 43, (width - 1430) / 2);
-  const edge = margin + cardWidth;
-  if (points.some(p => p.x < edge + 32 || p.x > width - edge - 32)) return false;
-  const sorted = [...points].sort((a, b) => a.x - b.x);
-  const split = Math.floor(sorted.length / 2) +
-    (sorted.length % 2 && sorted[Math.floor(sorted.length / 2)].x < width / 2 ? 1 : 0);
-  const labels = [];
-  for (const dir of [-1, 1]) {
-    const group = (dir < 0 ? sorted.slice(0, split) : sorted.slice(split)).sort((a,b) => a.y - b.y);
-    const top = dir < 0 ? 92 : 144;
-    const bottom = dir < 0 ? height - 143 : height - 48;
-    const gap = clamp(Math.round(height * .215), 76, 144);
-    if (bottom - top < (group.length - 1) * gap) return false;
-    let next = top;
-    for (let i = 0; i < group.length; i++) {
-      const p = group[i];
-      const ideal = height * .46 + (i - (group.length - 1) / 2) * gap;
-      const center = clamp(Math.round(.65 * ideal + .35 * p.y), next, bottom - (group.length - 1 - i) * gap);
-      const left = dir < 0 ? margin : width - edge;
-      if (axisText.some(a => Math.abs(a.y - center) < 39 &&
-        a.x + a.half > left - 6 && a.x - a.half < left + cardWidth + 6)) return false;
-      labels.push({p, dir, left, center});
-      next = center + gap;
+  if (!points.length || points.length>6 || width<866 || height<346) return false;
+  const span=clamp(Math.round(width*.212),188,286), margin=clamp(Math.round(width*.049),32,128);
+  const edge=margin+span, tight=span<228 || height<460;
+  if(points.some(p=>p.x<edge+26||p.x>width-edge-26)) return false;
+  const sorted=[...points].sort((a,b)=>a.x-b.x);
+  const split=Math.floor(sorted.length/2)+(sorted.length%2&&sorted[Math.floor(sorted.length/2)].x<width/2?1:0);
+  const boxes=[];
+  for(const side of [-1,1]){
+    const group=(side<0?sorted.slice(0,split):sorted.slice(split)).sort((a,b)=>a.y-b.y);
+    const left=side<0?margin:width-edge;
+    const top=side<0?106:161, bottom=side<0?height-170:height-55;
+    const minGap=tight?90:111;
+    const gap=Math.min(clamp(height*.29,minGap,183),(bottom-top)/Math.max(group.length-1,1));
+    if(group.length>1&&gap<minGap)return false;
+    let next=top;
+    for(let i=0;i<group.length;i++){
+      const p=group[i], target=height*.48+(i-(group.length-1)*.5)*gap;
+      const balanced=height>=460 && group.length===2 && points.length===4;
+      const center=balanced?Math.round(Math.max(163,height*.315)+i*Math.min(gap,height-Math.max(163,height*.313)-170)):clamp(Math.round(target*.73+p.y*.27),next,bottom-(group.length-1-i)*gap);
+      if(axisText.some(a=>Math.abs(a.y-center)<52&&a.x+a.half>left-4&&a.x-a.half<left+span+4))return false;
+      boxes.push({p,left,center,side});
+      next=center+gap;
     }
   }
-
-  ctx.save();
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  for (const {p, dir, left, center} of labels) {
-    const paint = modelPaint(p.m);
-    orbitLabelHits.push({left, right: left + cardWidth, center, point: p});
-    const end = dir < 0 ? edge : width - edge;
-    const bend = end - dir * Math.min(50, Math.abs(end - p.x) * .25);
-    const angle = Math.atan2(center - p.y, bend - p.x);
-    ctx.globalAlpha = muted(p) ? .22 : 1;
-    ctx.strokeStyle = paint;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(p.x + 12 * Math.cos(angle), p.y + 12 * Math.sin(angle));
-    ctx.lineTo(bend, center);
-    ctx.lineTo(end, center);
-    ctx.save();
-    ctx.globalAlpha *= active(p) ? .95 : .55;
-    ctx.stroke();
-    ctx.restore();
-
-    // A short colored rule connects model, values and point. Keep the
-    // information visible without painting solid panels over the grid.
-    ctx.fillStyle = paint;
-    ctx.beginPath();
-    ctx.arc(end, center, active(p) ? 4 : 2.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.textAlign = dir < 0 ? 'right' : 'left';
-    const x = end + dir * 15;
-    const span = cardWidth - 16;
-    ctx.font = (cardWidth > 220 ? '600 15px' : '600 13px') + ' Inter, system-ui, sans-serif';
-    const name = fitOrbitName(ctx, p.m.name, span);
-    ctx.fillStyle = active(p) ? paint : '#f3f3f5';
-    ctx.fillText(name, x, center - 12, span);
-    ctx.font = (cardWidth > 220 ? '13px' : '12px') + ' system-ui, sans-serif';
-    ctx.fillStyle = paint;
-    const time = p.m.time > 0 && p.m.time < .01 ? '<0.01' : fmt(p.m.time);
-    const values = '智慧 ' + fmt(p.m.score) + '   ·   ' + chartCost(p.m.cost) + '   ·   ' + time + ' 分';
-    ctx.fillText(values, x, center + 12, span);
+  ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';
+  for(const {p,left,center,side} of boxes){
+    const m=p.m, tint=modelPaint(m), mark=marks.get(m.provider);
+    orbitLabelHits.push({left,right:left+span,center,point:p});
+    const y=center-(tight?29:36), end=side<0?left+span:left, bend=end-side*Math.min(58,Math.abs(end-p.x)*.24);
+    const angle=Math.atan2(y-p.y,bend-p.x);
+    const emphasis=active(p), alpha=muted(p)?.2:1;
+    ctx.font='500 12px "Noto Sans TC", sans-serif';
+    const len=ctx.measureText(m.provider).width+27;
+    ctx.globalAlpha=alpha*(emphasis?1:.65);ctx.strokeStyle=tint;ctx.lineWidth=emphasis?1.6:1;
+    ctx.beginPath();ctx.moveTo(p.x+13*Math.cos(angle),p.y+13*Math.sin(angle));ctx.lineTo(bend,y);
+    ctx.lineTo(side<0?left+len:left+span-len,y);ctx.stroke();
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle=tint;ctx.beginPath();ctx.arc(end,y,2.4,0,Math.PI*2);ctx.fill();
+    const x=side<0?left:left+span-len+8;
+    if(mark){
+      const pen=mark.getContext('2d');pen.globalCompositeOperation='source-in';pen.fillStyle=tint;pen.fillRect(0,0,60,60);
+      ctx.drawImage(mark,x,y-8,16,16);
+    }
+    ctx.fillText(m.provider,x+21,y);
+    ctx.fillStyle=emphasis?tint:hue('#20262F','#ECECEC');
+    ctx.font=(tight?'500 14px':span<264?'500 17px':'500 19px')+' "Noto Sans TC", sans-serif';
+    ctx.fillText(fitOrbitName(ctx,m.name,span),left,center-(tight?6:9),span);
+    const metrics=[['智慧指數',fmt(m.score)],['任務成本',chartCost(m.cost)],['時間 (分)',m.time>0&&m.time<.01?'<0.01':fmt(m.time)]];
+    for(let i=0;i<3;i++){
+      const [label,value]=metrics[i], pos=left+span*[0,.343,.704][i];
+      ctx.fillStyle=hue('#626573','#BDBDBD');
+      ctx.font=(tight?'11px':'12px')+' "Noto Sans TC",sans-serif';
+      ctx.fillText(label,pos,center+(tight?14:17));
+      ctx.fillStyle=hue('#252A32','#ECECEC');
+      ctx.font=(tight?'13px':'15px')+' "Liberation Mono",Consolas,monospace';
+      ctx.fillText(value,pos,center+(tight?31:38),span*.31);
+    }
   }
-  ctx.restore();
-  return true;
+  ctx.restore();return true;
 }
 
 // Keep the effort suffix, which often distinguishes adjacent points.
@@ -520,8 +515,8 @@ function paintOrbitNames(ctx, points, width, height, active, muted, axisText) {
   ctx.save();
   const small = width <= 600;
   const limit = mode === 'all' ? Infinity : small ? 5 : 10;
-  const maxWidth = small ? Math.min(156, width * .39) : 226;
-  ctx.font = (small ? '11px' : '500 13px') + ' Inter, system-ui, sans-serif';
+  const maxWidth = small ? Math.min(154, width * .38) : 226;
+  ctx.font = (small ? '11px' : '500 13px') + ' "Noto Sans TC", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const boxes = points.map(p => [p.x - 10, p.y - 10, p.x + 10, p.y + 10]);
@@ -539,7 +534,8 @@ function paintOrbitNames(ctx, points, width, height, active, muted, axisText) {
     let box, alternate;
     for (const dy of [0,-31,31,-60,60,-89,89,-117,117]) {
       for (const dir of [side,-side]) {
-        const x = dir > 0 ? p.x + 22 : p.x - 22 - w, y = p.y + dy - 12;
+        const reach = small ? (dy ? 9 : 16) : 22;
+        const x = dir > 0 ? p.x + reach : p.x - reach - w, y = p.y + dy - 12;
         if (x < 3 || x + w > width - 3 || y < 3 || y + 24 > height - 3) continue;
         if (boxes.some(([l,t,r,b]) => x < r + 3 && x + w + 3 > l && y < b + 3 && y + 27 > t)) continue;
         if (crossesPoint(p, dir > 0 ? x : x + w, y + 12, points)) {
@@ -570,10 +566,10 @@ function paintOrbitNames(ctx, points, width, height, active, muted, axisText) {
     ctx.lineTo(edge, y + 12);
     ctx.stroke();
     ctx.beginPath();
-    ctx.roundRect(x, y, w, 24, 5);
-    ctx.fillStyle = '#16161af5';
+    ctx.roundRect(x, y, w, 24, 4);
+    ctx.fillStyle = hue('#FAF8F1FE','#212121FE');
     ctx.fill();
-    ctx.strokeStyle = active(p) ? paint : '#393940';
+    ctx.strokeStyle = active(p) ? paint : hue('#C6C9D4','#575757');
     ctx.stroke();
     ctx.fillStyle = paint;
     ctx.fillText(name, x + 7, y + 12);
@@ -581,15 +577,77 @@ function paintOrbitNames(ctx, points, width, height, active, muted, axisText) {
   ctx.restore();
 }
 
+$('resetInDrawer').onclick=()=>$('reset').click();
+function foldFilters(folded){
+  const b=$('filterFold');
+  document.body.classList.toggle('barClosed',folded);
+  b.setAttribute('aria-expanded',String(!folded));
+  b.title=folded?'展開篩選列':'收合篩選列';
+  b.setAttribute('aria-label',b.title);
+}
+$('filterFold').onclick=()=>{
+  const close=!document.body.classList.contains('barClosed');
+  foldFilters(close);
+  try{localStorage.setItem('model-lens.v35.fold',String(close))}catch{}
+};
+try{foldFilters(localStorage.getItem('model-lens.v35.fold')==='true')}catch{}
+const marks=new Map();
+for(const [slug,name] of SOURCES){
+ const img=new Image();
+ const el=$('logo-'+slug);
+ const xml='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+el.getAttribute('viewBox')+'" width="60" height="60" fill="white" fill-rule="evenodd">'+el.innerHTML+'</svg>';
+ img.onload=()=>{const tile=document.createElement('canvas');tile.width=tile.height=60;const pen=tile.getContext('2d');pen.drawImage(img,0,0);marks.set(name,tile);queueOrbitDraw()};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+}
+
 restorePreferences();
 syncSettings();
-setSidebar(!compact.matches && !sidebarCollapsed);
+restoreLayout();
 function openLinkedFilters() {
-  if (location.hash === '#setup') setSidebar(true);
+  if (location.hash === '#setup') { setSidebar(true,sidebarCollapsed); $('providerAll').focus({preventScroll:true}); }
 }
 window.addEventListener('hashchange', openLinkedFilters);
 openLinkedFilters();
+const appearance = $('appearance');
+function appearanceLabel() {
+  const label = darkMode() ? '切換為淺色模式' : '切換為深色模式';
+  appearance.title = label;
+  appearance.setAttribute('aria-label',label);
+}
+appearanceLabel();
+appearance.onclick = () => {
+  const wrap = document.querySelector('.table-wrap');
+  const pageScroll = [window.scrollX, window.scrollY];
+  const old = [wrap.scrollLeft,wrap.scrollTop];
+  const chipScroll = $("chips").scrollLeft;
+  const plotScroll = document.querySelector(".chart-area:not([hidden]) .plot-window")?.scrollLeft;
+  const theme = darkMode() ? 'light' : 'dark';
+  setAppearance(theme);
+  try { localStorage.setItem(themeKey,theme); } catch {}
+  appearanceLabel();
+  hidePlotTip();
+  modelColorMemory.clear();
+  axisGlyphView = chartSnapshot = timeChartSnapshot = null;
+  for (const label of axisLabels) label.color = getComputedStyle(label.element).color;
+  providerButton.removeAttribute('data-choice');
+  dockModels = [];
+  rowModels = null;
+  renderProviders();
+  render();
+  wrap.scrollTo(...old);
+  $("chips").scrollLeft = chipScroll;
+  const plot = document.querySelector(".chart-area:not([hidden]) .plot-window");
+  if (plot) plot.scrollLeft = plotScroll || 0;
+  window.scrollTo(...pageScroll);
+  queueOrbitDraw();
+};
+
 renderProviders();
 render();
 load();
+document.fonts.ready.then(() => {
+  axisGlyphView = null;
+  queueOrbitDraw();
+});
+
 setInterval(() => { if ($('auto').checked && !document.hidden) load(); }, 15 * 60 * 1000);

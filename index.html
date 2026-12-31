@@ -4,10 +4,216 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="比較 Artificial Analysis 的模型智慧指數、使用成本與效率。">
-  <meta name="theme-color" content="#101012">
+  <meta name="theme-color" content="#faf8f1">
+  <script data-init>const themeKey = 'model-lens.v35.theme';
+const setAppearance = theme => {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#212121' : '#faf8f1';
+};
+let initialTheme;
+try { initialTheme = localStorage.getItem(themeKey); } catch {}
+setAppearance(['light','dark'].includes(initialTheme) ? initialTheme :
+  matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+try { localStorage.setItem(themeKey,document.documentElement.dataset.theme); } catch {}
+</script>
   <title>Model Lens｜模型效能分析</title>
-  <link rel="stylesheet" href="./workspace.css?v=studio2">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2036%2036%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%23121214%22/%3E%3Cg%20transform%3D%22rotate%2836%2018%2018%29%22%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M10%204.14a16%2016%200%200%200%200%2027.72Z%22/%3E%3Crect%20x%3D%2212.5%22%20y%3D%222%22%20width%3D%225%22%20height%3D%2232%22%20rx%3D%222.5%22/%3E%3Crect%20x%3D%2220%22%20y%3D%222.7%22%20width%3D%224%22%20height%3D%2230.6%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M26.5%204.45a16%2016%200%200%201%200%2027.1Z%22/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./workspace.css?v=lens4">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20width%3D%2216%22%20height%3D%2216%22%3E%3Cstyle%3Esvg%7Bcolor%3A%234053a2%7D%40media%28prefers-color-scheme%3Adark%29%7Bsvg%7Bcolor%3A%23f8f6f0%7D%7D%3C%2Fstyle%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M.55%2010.6A7.9%207.9%200%200%201%208%20.1ZM1.3%2012L9.7.3Q11.3.6%2012.3%201.45L3.24%2014.28Q2.1%2013.48%201.3%2012ZM4.6%2015.1L13.5%202.5Q14.67%203.4%2015.06%204.93L7.33%2015.85Q5.78%2015.8%204.6%2015.1ZM9.1%2015.79L15.7%206.41A7.88%207.88%200%200%201%209.1%2015.79Z%22%2F%3E%3C%2Fsvg%3E">
+<!--
+Noto Serif TC
+Copyright 2012 Google Inc. All Rights Reserved.
+
+This Font Software is licensed under the SIL Open Font License,
+Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font
+creation efforts of academic and linguistic communities, and to
+provide a free and open framework in which fonts may be shared and
+improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply to
+any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software
+components as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to,
+deleting, or substituting — in part or in whole — any of the
+components of the Original Version, by changing formats or by porting
+the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed,
+modify, redistribute, and sell modified and unmodified copies of the
+Font Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in
+Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the
+corresponding Copyright Holder. This restriction only applies to the
+primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created using
+the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+<!--
+Noto Sans TC
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
 </head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
@@ -44,9 +250,16 @@ SOFTWARE.
 </svg>
   <header class="site-header">
     <div class="masthead">
-      <div class="identity">
+      <button type="button" class="icon" aria-controls="setup" id="toggleSidebar" aria-label="篩選模型"><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.2 3.8L19.6 3.1Q22.5 3.3 22.3 6L21.9 18Q22 20.9 19.3 20.6L4 21Q1.7 20.9 1.8 18.4L1.5 6.6Q1.7 3.6 3.2 3.8ZM3.6 5.8L3.5 18.8L8.2 18.9L7.9 5.4ZM10 5.1L9.5 19L20.2 18.7L20.6 5Z"/></svg></button><div class="identity">
         <a class="brand" href="#main">
-          <svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(36 18 18)" fill="currentColor"><path d="M10 4.14a16 16 0 0 0 0 27.72Z"/><rect x="12.5" y="2" width="5" height="32" rx="2.5"/><rect x="20" y="2.7" width="4" height="30.6" rx="2"/><path d="M26.5 4.45a16 16 0 0 1 0 27.1Z"/></g></svg>
+          <svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true">
+  <g transform="rotate(36 13 13)">
+    <path d="M7.1 1.9A12.45 12.45 0 0 0 6.7 23.85Q6.5 13 7.1 1.9Z"/>
+    <path d="M9 1.1Q10.8.23 12.2.38C11.4 9.7 12.25 19.7 10 25.8L9.93 23.3L8.7 25.1Q8.52 18.65 9 1.1ZM14 .6Q15.8.4 17 1.24Q16.1 11.7 16.1 24.9L13 25.5Q14 14.2 14 .6Z"/>
+    <path d="M19 2.04A12.43 12.43 0 0 1 18 24.3L19 2.04Z"/>
+    <path fill="var(--tip)" d="M13 25.5L13.4 20.3L16.2 17.5L16.1 24.9Z"/>
+  </g>
+</svg>
           <h1>Model Lens</h1>
         </a>
       </div>
@@ -75,45 +288,26 @@ SOFTWARE.
             </div>
           </div>
         </details>
-        <button type="button" class="primary" id="refresh" title="重新擷取" aria-label="重新擷取">重新擷取</button>
+        <button type="button" class="icon" id="refresh" title="重新擷取" aria-label="重新擷取"><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path transform="translate(24 0) scale(-1 1)" fill-rule="evenodd" d="M3.5 9.2C7-.8 21.7 1.1 21.8 12Q21.6 19.8 13.9 21.4Q8.1 22.5 4.1 17.5Q10.7 22.5 16.4 18Q21.6 13.2 17.9 7.9Q12.5 1.1 6 8.3L5 9.6L10.3 9.1Q9.3 11.5 3.3 12.1L2.2 11Q2.5 6.6 1.9 3.6Q4.3 4.4 3.5 9.2Z"/></svg></button>
       </div>
       <div class="global-actions">
-        <button type="button" id="toggleSidebar" aria-label="切換篩選模型" title="篩選模型" aria-controls="setup" aria-expanded="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
-          <span>篩選</span><b id="filterCount" aria-hidden="true"></b>
-        </button>
-        <a class="chart-jump" href="#database" aria-label="選擇模型" title="選擇模型">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>選擇模型</span>
+        <button type="button" class="icon" id="appearance" title="切換明暗模式">
+<svg class="sumi moon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12.1 1.7Q8.4 7.1 12.4 11.6Q15.8 15.2 22.2 12.6C21 20.4 13.8 24.3 7.7 21.1C-1.6 16.7.3 3.8 12.1 1.7ZM9.2 4.5C.4 9.9 5.1 21.8 14.5 19.6Q18 18.9 19.8 15Q12.7 16.5 9.6 10.7Q8.4 8.6 9.2 4.5Z"/></svg>
+<svg class="sumi sun" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 6.7C18 6.2 19.6 16.2 12.7 17.4C5 18.1 4.3 7.9 11.5 6.7ZM11 8.6C6.6 10.5 8 16.6 13 15.5C17.7 13.7 15.8 7 11 8.6Z"/><path transform="rotate(0 12 12)" d="M11 1.3Q12.4 .1 13.1 1.4L12 5.3Q10.9 4.3 11 1.3Z"/><path transform="rotate(45 12 12)" d="M11 1.3Q12.4 .1 13.1 1.4L12 5.3Q10.9 4.3 11 1.3Z"/><path transform="rotate(90 12 12)" d="M11 1.3Q12.4 .1 13.1 1.4L12 5.3Q10.9 4.3 11 1.3Z"/><path transform="rotate(135 12 12)" d="M11 1.3Q12.4 .1 13.1 1.4L12 5.3Q10.9 4.3 11 1.3Z"/><path transform="rotate(180 12 12)" d="M11 1.3Q12.4 .1 13.1 1.4L12 5.3Q10.9 4.3 11 1.3Z"/><path transform="rotate(225 12 12)" d="M11 1.3Q12.4 .1 13.1 1.4L12 5.3Q10.9 4.3 11 1.3Z"/><path transform="rotate(270 12 12)" d="M11 1.3Q12.4 .1 13.1 1.4L12 5.3Q10.9 4.3 11 1.3Z"/><path transform="rotate(315 12 12)" d="M11 1.3Q12.4 .1 13.1 1.4L12 5.3Q10.9 4.3 11 1.3Z"/></svg></button>
+<button class="icon" id="filterFold" type="button" aria-controls="shortcutBar" title="收合篩選列" aria-label="收合篩選列" aria-expanded="true"><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.7 4.6Q8.3 5.3 19.6 4Q22 4 21.7 5.8L14.8 13.2L14.8 18Q13.7 19.8 9.2 21.6L9.5 13.2L2.5 6.4Q1.1 4.4 3.7 4.6ZM5.2 6.7L11 12.6L10.8 18.8L13.2 17.1L13 12.3L18.7 6.1Q11 6.8 5.2 6.7Z"/></svg></button><a class="chart-jump" href="#database" aria-label="選擇模型" title="選擇模型">
+          <svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.3 11.2Q10 11.4 19 10.6L21.7 11.4Q22 12.8 19.6 12.8Q12 12.6 4.8 13.6Q2.8 13.6 2.2 11.7Z"/><path d="M11 3.4Q12.2 2.4 13.4 4.1Q12.2 11 12.7 16.4Q12.7 20.6 11 22L10.5 17.8Q11.2 8.3 11 3.4Z"/></svg><span>選擇模型</span>
         </a>
       </div>
     </div>
   </header>
 
-  <div id="shade" hidden></div>
-  <aside id="setup" aria-labelledby="setupTitle">
-    <div class="side-scroll">
-      <div class="between setup-head">
-        <h2 id="setupTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M17 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>篩選模型</h2>
-        <div class="counts" role="status">符合 <strong id="total">—</strong> 個</div>
-        <button type="button" id="closeSidebar" class="icon" aria-label="關閉篩選" title="關閉篩選"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
-      </div>
-      <div class="provider-field">
-        <button id="providerToggle" type="button" aria-expanded="false" aria-controls="providerPanel">
-          <span id="providerIcons" aria-hidden="true"></span>供應商
+  <div id="shortcutBar"><button id="providerToggle" type="button" aria-expanded="false" aria-controls="setup">
+          <span id="providerIcons" aria-hidden="true"></span><span class="providerText">供應商</span><span class="smallText">篩選</span>
           <b id="providerCount"></b><i class="source-chevron" aria-hidden="true"></i>
         </button>
-        <section class="providers" id="providerPanel" hidden aria-labelledby="providerTitle">
-          <div class="between">
-            <h3 id="providerTitle">供應商</h3>
-            <button id="providerAll" class="link" type="button">全選</button>
-          </div>
-          <div id="providers"></div>
-          <button class="link" id="providerPair" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-8z"/></svg>只選 OpenAI + Anthropic</button>
-        </section>
-      </div>
-      <form id="termsForm" role="search" aria-label="依模型名稱篩選">
+        <form id="termsForm" role="search" aria-label="依模型名稱篩選">
         <div class="search-box">
-          <label for="search">包含<span class="sr-only">字串</span></label>
+          <label for="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>包含<span class="sr-only">字串</span></label>
           <input id="search" type="search" aria-describedby="filterHelp" placeholder="GPT, Claude" autocomplete="off">
           <kbd>/</kbd>
           <div class="view-segments term-mode" id="match" role="radiogroup" aria-label="包含條件">
@@ -122,7 +316,7 @@ SOFTWARE.
           </div>
         </div>
         <div class="search-box">
-          <label for="exclude">排除<span class="sr-only">字串</span></label>
+          <label for="exclude"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>排除<span class="sr-only">字串</span></label>
           <input id="exclude" type="search" aria-describedby="filterHelp" placeholder="mini, beta" autocomplete="off">
           <div class="view-segments term-mode" id="excludeMatch" role="radiogroup" aria-label="排除條件">
             <label title="符合任一字串就排除"><input type="radio" name="excludeMatch" value="any" checked><span><span class="sr-only">任一 </span>OR</span></label>
@@ -136,11 +330,30 @@ SOFTWARE.
           <span>圖表跟隨篩選</span><input id="follow" type="checkbox" role="switch" aria-describedby="followHint">
         </label>
         <p id="followHint" class="side-note"></p>
+      </div><div class="countMark">符合 <b id="filterCount">0</b> 個</div><button id="reset" class="icon" type="button" title="重設篩選" aria-label="重設篩選"><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.5 9.2C7-.8 21.7 1.1 21.8 12Q21.6 19.8 13.9 21.4Q8.1 22.5 4.1 17.5Q10.7 22.5 16.4 18Q21.6 13.2 17.9 7.9Q12.5 1.1 6 8.3L5 9.6L10.3 9.1Q9.3 11.5 3.3 12.1L2.2 11Q2.5 6.6 1.9 3.6Q4.3 4.4 3.5 9.2Z"/></svg><span>重設篩選</span></button>
       </div>
+<div id="edge" aria-hidden="true"></div><div id="shade" hidden></div>
+  <aside hidden id="setup" aria-labelledby="setupTitle">
+    <div class="side-scroll">
+      <div class="between setup-head">
+        <h2 id="setupTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M17 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>篩選模型</h2>
+        <div class="counts" role="status">符合 <strong id="total">—</strong> 個</div>
+        <button type="button" id="closeSidebar" class="icon" aria-label="關閉篩選" title="關閉篩選"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div id="drawerSearch"></div><div class="provider-field">
+        <section class="providers" id="providerPanel" aria-labelledby="providerTitle">
+          <div class="between">
+            <h3 id="providerTitle">供應商</h3>
+            <button id="providerAll" class="link" type="button">全選</button>
+          </div>
+          <div id="providers"></div>
+          <button class="link" id="providerPair" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-8z"/></svg>只選 OpenAI + Anthropic</button>
+        </section>
+      </div>
+      
     </div>
-    <div class="side-bottom">
-      <button id="reset" class="icon" type="button" title="重設篩選" aria-label="重設篩選"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg><span>重設篩選</span></button>
-      <button type="button" id="manageViews" class="icon" aria-label="儲存與載入分析配置" title="儲存與載入分析配置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4z"/></svg></button>
+    <div class="side-bottom"><button id="resetInDrawer" type="button">重設篩選</button>
+      <button type="button" id="manageViews" class="secondary" aria-label="儲存與載入分析配置" title="儲存與載入分析配置"><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2.3Q12.5 2.8 18.2 1.7L20 3.1L19.1 21.9Q15 20.9 11.8 17.9Q8.8 20.4 4 22Q5.2 10.5 4.4 3ZM6.5 4.5L6 19L12 15.8L17.9 19.1L17.5 3.8Z"/></svg>分析配置</button>
       <button id="showResults" type="button" class="primary">查看結果</button>
     </div>
   </aside>
@@ -170,7 +383,7 @@ SOFTWARE.
               <output id="orbitScale" aria-label="三維圖縮放比例">100%</output>
               <button id="orbitIn" type="button" aria-label="放大三維圖" disabled>+</button>
               <button type="button" id="orbitFit" class="icon" aria-label="置中" title="置中" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>置中</button>
-              <button type="button" id="orbitReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+              <button type="button" id="orbitReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.5 9.2C7-.8 21.7 1.1 21.8 12Q21.6 19.8 13.9 21.4Q8.1 22.5 4.1 17.5Q10.7 22.5 16.4 18Q21.6 13.2 17.9 7.9Q12.5 1.1 6 8.3L5 9.6L10.3 9.1Q9.3 11.5 3.3 12.1L2.2 11Q2.5 6.6 1.9 3.6Q4.3 4.4 3.5 9.2Z"/></svg></button>
             </div>
           </div>
           <div id="costToolbar" class="plot-toolbar" hidden>
@@ -179,7 +392,7 @@ SOFTWARE.
                 <button type="button" id="plotOut" aria-label="縮小散點圖" disabled>−</button>
                 <output id="plotScale" aria-label="縮放比例">100%</output>
                 <button type="button" id="plotIn" aria-label="放大散點圖" disabled>+</button>
-                <button type="button" id="plotReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+                <button type="button" id="plotReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.5 9.2C7-.8 21.7 1.1 21.8 12Q21.6 19.8 13.9 21.4Q8.1 22.5 4.1 17.5Q10.7 22.5 16.4 18Q21.6 13.2 17.9 7.9Q12.5 1.1 6 8.3L5 9.6L10.3 9.1Q9.3 11.5 3.3 12.1L2.2 11Q2.5 6.6 1.9 3.6Q4.3 4.4 3.5 9.2Z"/></svg></button>
               </div>
           </div>
           <div id="timeToolbar" class="plot-toolbar" hidden>
@@ -188,11 +401,11 @@ SOFTWARE.
               <button type="button" id="timePlotOut" aria-label="縮小任務時間圖" disabled>−</button>
               <output id="timePlotScale" aria-label="縮放比例">100%</output>
               <button type="button" id="timePlotIn" aria-label="放大任務時間圖" disabled>+</button>
-              <button type="button" id="timePlotReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+              <button type="button" id="timePlotReset" class="icon" aria-label="重設視角" title="重設視角" disabled><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.5 9.2C7-.8 21.7 1.1 21.8 12Q21.6 19.8 13.9 21.4Q8.1 22.5 4.1 17.5Q10.7 22.5 16.4 18Q21.6 13.2 17.9 7.9Q12.5 1.1 6 8.3L5 9.6L10.3 9.1Q9.3 11.5 3.3 12.1L2.2 11Q2.5 6.6 1.9 3.6Q4.3 4.4 3.5 9.2Z"/></svg></button>
             </div>
           </div>
           <div class="board-actions">
-            <button type="button" id="openSettings" class="icon" aria-label="圖表設定" title="圖表設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M17 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></button>
+            <button type="button" id="openSettings" class="icon" aria-label="圖表設定" title="圖表設定"><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M1.4 6.6L11.8 6Q12.3 3.5 15 3.4Q17.6 3.3 18.2 6L22.3 6.3L21 7.8L18.1 7.6Q17.6 10.1 14.9 10Q12.2 10 11.8 7.5L3.3 8.2ZM14.6 5C12.2 5.9 13.6 9.7 15.9 8Q17.8 5.5 14.6 5ZM2 16.2L5.9 15.9Q7.4 12.1 10.2 13.9Q11.7 14.6 12 16L21 15.4L22.3 17.4L11.9 17.6Q10 22.8 6.5 18.8L5.8 17.5L2.7 18ZM8.1 15.3C5.9 17.2 8.6 19.8 10 17.9C11 16.4 9.7 14.6 8.1 15.3Z"/></svg></button>
             <button type="button" id="full" class="icon" aria-label="全螢幕" title="全螢幕" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
           </div>
         </div>
@@ -254,7 +467,7 @@ SOFTWARE.
             <h2 id="databaseTitle">模型資料 <span class="model-total" id="resultCount"></span></h2>
             <p id="tableDescription">勾選模型加入圖表，點擊名稱聚焦。</p>
           </div>
-          <button type="button" id="export"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>匯出 CSV</button>
+          <button type="button" id="export"><svg class="sumi " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 2Q13 1.4 13.3 3L12.8 12.6L18.5 8.9Q17.4 12.1 11.6 16L5.8 10.2L7.8 9.7L11.3 12.8ZM3 14.4Q5.1 14.4 4.6 18.8L19.6 18.4Q19.4 15.6 20.8 13.8L21.7 20.4L2.7 21Z"/></svg>匯出 CSV</button>
         </div>
         <div class="table-toolbar">
           <div class="actions">
@@ -348,8 +561,20 @@ SOFTWARE.
 
 'use strict';
 const SOURCE='https://artificialanalysis.ai/providers/';
-const SOURCES=[['openai','OpenAI','#84b6ff'],['anthropic','Anthropic','#ffa076'],['google','Google','#84d9bd'],['deepseek','DeepSeek','#c6a5ed'],['meta','Meta','#e4cc81']];
-const $=id=>document.getElementById(id),color=p=>SOURCES.find(s=>s[1]===p)?.[2]||'#acb8b2';
+const SOURCES=[['openai','OpenAI','#A0B4FF'],['anthropic','Anthropic','#FFA47B'],['google','Google','#72D4BE'],['deepseek','DeepSeek','#D2ADF2'],['meta','Meta','#E4C36B']];
+const $ = id => document.getElementById(id);
+const darkMode = () => document.documentElement.dataset.theme === 'dark';
+const hue = (light,dark) => darkMode() ? dark : light;
+const color = provider => {
+  const index = SOURCES.findIndex(s => s[1] === provider);
+  return hue(['#425BB3','#B34B25','#067263','#77458F','#8B630F'][index], SOURCES[index]?.[2]) || hue('#545660','#B6C3BD');
+};
+function familyPalette() {
+  return hue(['#96601F','#65479C','#006E83','#A62C58','#61711C','#BB512B',
+    '#305DA0','#894688','#887423','#187756','#934244','#414C8D',
+    '#A8402E','#42778F','#657B23','#8647A2'], MODEL_PALETTE);
+}
+
 const MODEL_PALETTE = [
   '#f0c567', '#9e9bf3', '#7fd9da', '#ec8dae', '#aad879', '#f7a26b',
   '#86b6f4', '#d2a6f2', '#f3df85', '#7cd4aa', '#eaa7c8', '#b2bef8',
@@ -405,7 +630,7 @@ function updateModelColors(pick) {
       const key = loadedMode + ':' + provider + ':' + name;
       let paint = modelColorMemory.get(key);
       if (!paint || used.has(paint)) {
-        const available = [color(provider), ...MODEL_PALETTE].filter(value => !used.has(value));
+        const available = [color(provider), ...familyPalette()].filter(value => !used.has(value));
         if (available.length) {
           paint = available.reduce((best, candidate) => {
             const score = Math.min(...[...used].map(value => colorDistance(candidate, value)));
@@ -413,7 +638,7 @@ function updateModelColors(pick) {
             return score > bestScore ? candidate : best;
           }, available[0]);
         } else {
-          paint = `hsl(${Math.round(used.size * 137.508) % 360} 75% 68%)`;
+          paint = `hsl(${Math.round(used.size * 137.508) % 360} ${hue('66% 35%','72% 70%')})`;
         }
         modelColorMemory.set(key, paint);
       }
@@ -470,7 +695,29 @@ function notify(message) {
   $('toast').textContent = message;
   toastTimer = setTimeout(() => $('toast').textContent = '', 3500);
 }
-function parseWeb(html,provider){const doc=new DOMParser().parseFromString(html,'text/html'),table=[...doc.querySelectorAll('table')].find(t=>t.textContent.includes('Cost per Task')&&t.textContent.includes('Intelligence'));if(!table)throw Error(provider+' 表格格式已變更');const out=[...table.querySelectorAll('tr')].map(r=>{let c=[...r.querySelectorAll('td')];if(c.length<10)return null;let t=c.map(c=>c.textContent.trim());return{id:provider+'::'+t[0],provider,name:t[0],score:num(t[1]),cost:num(t[2]),time:num(t[3]),latency:num(t[4]),error:num(t[5]),context:t[6],license:t[9]||'—',source:SOURCE+SOURCES.find(s=>s[1]===provider)?.[0]}}).filter(m=>m&&m.name);if(!out.length)throw Error(provider+' 無可解析資料');return out}
+function parseWeb(html,provider) {
+  const doc = new DOMParser().parseFromString(html,'text/html');
+  const table = [...doc.querySelectorAll('table')].find(t => t.textContent.includes('Cost per Task') && t.textContent.includes('Intelligence'));
+  if (!table) throw Error(provider+' 表格格式已變更');
+  const rows = [...table.querySelectorAll('tr')];
+  const names = ['Model','Artificial Analysis Intelligence Index','Cost per Task','Time per Task','First AnswerToken','Error Rate','Context Window','License'];
+  const simple = s => s.toLowerCase().replace(/\s/g,'');
+  const fields = rows.map(row => [...row.querySelectorAll('th')].map(c => simple(c.textContent)))
+    .find(fields => fields.some(k => k.startsWith('costpertask'))) || [];
+  const indices = names.map(name => fields.findIndex(h => h.startsWith(simple(name))));
+  if (indices.some(i=>i<0)) throw Error(provider+' 表格欄位已變更');
+  const out=[];
+  for(const row of rows) {
+    const cells = [...row.querySelectorAll('td')];
+    if (cells.length !== fields.length) continue;
+    const [name, score,cost,time,latency,error,context,license] = indices.map(i => cells[i].textContent.trim());
+    if (name) out.push({id:provider+'::'+name,provider,name,score:num(score),cost:num(cost),time:num(time),
+      latency:num(latency),error:num(error),context,license:license||'—',source:SOURCE+SOURCES.find(s=>s[1]===provider)?.[0]});
+  }
+  if (!out.length) throw Error(provider+' 無可解析資料');
+  return out;
+}
+
 // Reader only receives a public page URL. Never forward API credentials here.
 async function loadProvider(slug,name){
  try{return parseWeb(await request(SOURCE+slug),name)}catch(directError){
@@ -485,7 +732,7 @@ async function load() {
   busy = true;
   document.body.classList.add('loading');
   $('sourceType').disabled = $('refresh').disabled = true;
-  $('refresh').textContent = '擷取中…';
+  $('refresh').setAttribute('aria-label','擷取中…');
   $('status').className = 'status';
   $('status').textContent = '正在擷取供應商即時表格。原站無法直連時，自動改用公開頁中繼。';
   try {
@@ -525,7 +772,7 @@ async function load() {
     busy = false;
     document.body.classList.remove('loading');
     $('sourceType').disabled = $('refresh').disabled = false;
-    $('refresh').textContent = '重新擷取';
+    $('refresh').setAttribute('aria-label','重新擷取');
   }
 }
 
@@ -563,7 +810,7 @@ function restorePreferences(snapshot) {
     return;
   }
   if (!saved || typeof saved !== 'object') return;
-  sidebarCollapsed = saved.sidebarCollapsed === true;
+  sidebarCollapsed = saved.sidebarCollapsed !== false;
   dockFolded = saved.dockFolded === true;
   if (validKeys(saved.fitKey, saved.resetKey)) {
     $('fitKey').defaultValue = $('fitKey').value = saved.fitKey;
@@ -2466,10 +2713,7 @@ function renderOrbit(pick) {
     return;
   }
   hidePlotTip();
-  if (orbitPick?.length && pick.length && motionAllowed()) {
-    orbitCanvas.getAnimations().forEach(animation => animation.cancel());
-    orbitCanvas.animate([{opacity: .58}, {opacity: 1}], {duration: 180});
-  }
+
   orbitPick = pick;
   orbitHovered = null;
   orbitIndex = -1;
@@ -2546,20 +2790,20 @@ function drawOrbit() {
       from[(axis + 1) % 3] = sideA;
       from[(axis + 2) % 3] = sideB;
       const to = [...from]; to[axis] = .5;
-      line(from, to, '#aaaabb73');
+      line(from, to, hue('#49537D99','#BCBCCD83'));
     }
   }
   // Grid lines share the same quarter divisions as the axis marks.
   for (let step = 1; step < 8; step++) {
     const v = step / 8 - .5;
-    const ink = step % 2 ? '#d7d9ef13' : '#d7d9ef2e';
+    const ink = step % 2 ? hue('#56659A21','#C1C5E018') : hue('#54669F42','#C1C5E039');
     line([v, -.5, -.5], [v, -.5, .5], ink);
     line([-.5, -.5, v], [.5, -.5, v], ink);
     if (step % 2 === 0) {
       line([-.5, v, -.5], [.5, v, -.5], ink);
       line([-.5, v, -.5], [-.5, v, .5], ink);
-      line([v, -.5, -.5], [v, .5, -.5], '#d7d9ef20');
-      line([-.5, -.5, v], [-.5, .5, v], '#d7d9ef20');
+      line([v, -.5, -.5], [v, .5, -.5], hue('#576AA739','#C1C5E033'));
+      line([-.5, -.5, v], [-.5, .5, v], hue('#576AA739','#C1C5E033'));
     }
   }
   const axisText = [];
@@ -2573,7 +2817,7 @@ function drawOrbit() {
     const end = [...origin];
     end[axis] = .5;
     ctx.lineWidth = 1.4;
-    line(origin, end, ['#edac9e','#98e5cc','#a4bffe'][axis]);
+    line(origin, end, [hue('#A74B29','#F5AA8C'),hue('#17685F','#93CDBB'),hue('#3D53A3','#A0B4FF')][axis]);
     ctx.lineWidth = 1;
     const a = project(origin), b = project(end);
     const mid = project([0, 0, 0]);
@@ -2584,8 +2828,8 @@ function drawOrbit() {
     const nx = perpendicular.x / length * sign, ny = perpendicular.y / length * sign;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#bdbdc8';
-    ctx.font = (width > 600 ? '11px' : '10px') + ' Consolas, monospace';
+    ctx.fillStyle = hue('#4F5360','#C7C7C7');
+    ctx.font = (width > 600 ? '11px' : '10px') + ' "Liberation Mono", Consolas, monospace';
     const ticks = axis === 1 && length > 180 ? [0, .25, .5, .75, 1]
       : length >= 120 ? [0, .5, 1] : [0, 1];
     for (const t of ticks) {
@@ -2618,8 +2862,6 @@ function drawOrbit() {
     const emphasized = active(point);
     ctx.globalAlpha = muted(point) ? .17 : 1;
     const size = emphasized ? 8 : ordered.length > 30 ? 4 : 7;
-    ctx.shadowColor = modelPaint(point.m);
-    ctx.shadowBlur = emphasized ? 18 : ordered.length > 30 ? 0 : 9;
     ctx.strokeStyle = modelPaint(point.m);
     if (point.front || emphasized) {
       ctx.beginPath();
@@ -2631,16 +2873,10 @@ function drawOrbit() {
     ctx.arc(point.x, point.y, size, 0, 2 * Math.PI);
     ctx.fillStyle = modelPaint(point.m);
     ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#121216';
+    ctx.strokeStyle = hue('#FAF8F1','#212121');
     ctx.lineWidth = 1.25;
     ctx.stroke();
-    if (ordered.length <= 10 || emphasized) {
-      ctx.fillStyle = '#ffffffa8';
-      ctx.beginPath();
-      ctx.arc(point.x - size * .26, point.y - size * .29, size * .28, 0, 2 * Math.PI);
-      ctx.fill();
-    }
+
   };
   ordered.forEach(drawPoint);
   const pinnedPoint = ordered.find(point => point.m.id === pinned);
@@ -2660,7 +2896,7 @@ function drawOrbit() {
       ctx.moveTo(x, y - 8);
       ctx.lineTo(x, y + 8);
       ctx.lineWidth = 1;
-      ctx.strokeStyle = '#e3e3e6';
+      ctx.strokeStyle = hue('#232737','#ECECEC');
       ctx.stroke();
     }
   }
@@ -2691,7 +2927,7 @@ function orbitHit(x, y, project, radius = 15) {
 function hitAtPointer(event, radius) {
   const rect = orbitCanvas.getBoundingClientRect();
   const x = event.clientX - rect.left, y = event.clientY - rect.top;
-  const label = orbitLabelHits.find(box => x >= box.left && x <= box.right && Math.abs(y - box.center) <= 29);
+  const label = orbitLabelHits.find(box => x >= box.left && x <= box.right && Math.abs(y - box.center) <= 45);
   return label?.point ?? orbitHit(x, y, orbitScreenProjection(rect.width, rect.height), radius)?.point;
 }
 
@@ -2895,7 +3131,7 @@ function drawViewCube(project) {
       return [45 + point.x * 49, 45 + point.y * 49].join(',');
     });
     face.polygon.setAttribute('points', corners.join(' '));
-    face.polygon.setAttribute('fill', ['#26262c','#44444d','#323239'][face.axis]);
+    face.polygon.setAttribute('fill', [hue('#E3E6F0','#303034'),hue('#CBD3E7','#525259'),hue('#D7DDF0','#414149')][face.axis]);
     face.text.setAttribute('x', 45 + position.x * 49);
     face.text.setAttribute('y', 45 + position.y * 49);
     face.text.toggleAttribute('hidden', position.depth < .12);
@@ -3120,6 +3356,6 @@ window.addEventListener('pagehide', () => {
 });
 $('export').onclick=()=>{let data=chosen().length?chosen():visible();if(!data.length)return notify('尚無可匯出的資料');const api=loadedMode==='api',lines=[['Provider','Model','Intelligence',api?'Blended USD per 1M tokens (3:1)':'USD per task',api?'Output tokens per second':'Minutes per task','Latency seconds',api?'Output USD per 1M tokens':'Error percent','Context','Fetched at','Source'],...data.map(m=>[m.provider,m.name,m.score,m.cost,api?m.speed:m.time,m.latency,api?m.output:m.error,m.context,lastFetched.toISOString(),m.source])];const csv='\ufeff'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""').replace(/^[=+@\-\t\r]/,"'")+'"').join(',')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='model-lens-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('已匯出 '+data.length+' 個模型，不含 API 金鑰')};
   </script>
-  <script src="./workspace.js?v=studio1"></script>
+  <script src="./workspace.js?v=lens4"></script>
 </body>
 </html>
