@@ -25,17 +25,17 @@ h1,h2,h3,p,dd,dl,fieldset{margin:0}
 h1,h2{font:700 24px/1.3 var(--serif)}
 h3{font-size:15px}h3,b,strong{font-weight:500}
 button,input,select{font:500 13px/1.4 "Noto Sans TC",sans-serif;color:inherit;max-width:100%}
-button,input:not([type=checkbox],[type=radio]),select,.chart-jump{min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+button,input:not([type=checkbox],[type=radio]),select{min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
 button,summary,.checks,label,input[type=checkbox],select{cursor:pointer}
-button,.between,.brand,.masthead,.masthead nav,.masthead nav a,.source-desk,.source-details summary,.global-actions,.chart-jump,.checks,.frontier-toggle,#shortcutBar,.search-box,.search-box>label,#termsForm,.view-segments,.view-segments label,.view-segments label>span,.board-head,.board-actions,.plot-controls,.plot-toolbar,#dock,#chips{display:flex;align-items:center;gap:8px}
+button,.between,.brand,.masthead,.masthead nav,.masthead nav a,.source-desk,.source-details summary,.global-actions,.checks,.frontier-toggle,#shortcutBar,.search-box,.search-box>label,#termsForm,.view-segments,.view-segments label,.view-segments label>span,.board-head,.board-actions,.plot-controls,.plot-toolbar,#dock,#chips{display:flex;align-items:center;gap:8px}
 .between{justify-content:space-between}
-button,.view-segments label>span,.chart-jump{justify-content:center}
+button,.view-segments label>span{justify-content:center}
 a{color:var(--accent);text-underline-offset:3px}
 a:hover,summary:hover{color:var(--accent-hover)}
 button:disabled,select:disabled{cursor:default;opacity:.46}
 button:hover:not(:disabled){background:var(--accent-light);border-color:var(--control);color:var(--accent)}
-button.primary,.chart-jump{background:var(--accent);color:var(--on);border-color:transparent}
-button.primary:hover:not(:disabled),.chart-jump:hover{background:var(--accent-hover);color:var(--on);border-color:transparent}
+button.primary{background:var(--accent);color:var(--on);border-color:transparent}
+button.primary:hover:not(:disabled){background:var(--accent-hover);color:var(--on);border-color:transparent}
 button.icon,button.link{background:transparent;border-color:transparent;color:var(--icon);padding:0}
 button.icon{width:40px;min-height:40px;flex:none}
 button.icon:hover:not(:disabled),button.link:hover:not(:disabled){background:var(--raised);border-color:transparent;color:var(--ink)}
@@ -71,7 +71,6 @@ h1{font-size:24px;letter-spacing:-.05em}
 .status,.source-body .auto,.source-explainer p{margin-top:12px}
 .source-explainer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:14px}
 .global-actions{gap:3px}
-.chart-jump{margin-left:12px;font-size:14px;padding:8px 15px;font-weight:500}
 #refresh{font-size:0;gap:0}
 #refresh:before{content:"";width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2 6M20 4v7h-7'/%3E%3C/svg%3E") center/contain}
 #appearance svg,#toggleSidebar svg{width:21px;height:21px}
@@ -119,8 +118,14 @@ h1{font-size:24px;letter-spacing:-.05em}
 #providers label:hover{background:var(--raised)}
 #providers span{display:flex;align-items:center;gap:8px;font-weight:500}
 #providers small{margin-left:auto;color:var(--muted);font:13px var(--digits)}
-#providerPair,#manageViews{border:1px solid var(--line);width:100%;padding:9px 7px;background:var(--field)}
-#providerPair svg{width:15px}
+#providerPair,#providerTrio,#manageViews{border:1px solid var(--line);width:100%;padding:9px 7px;background:var(--field)}
+#providerPair,#providerTrio{min-height:44px;gap:5px;font-size:13px}
+#providerTrio{margin-top:8px}
+#providerPair svg,#providerTrio svg{width:15px;flex-shrink:0}
+@media(min-width:901px) and (max-width:1100px){
+  #providerPair,#providerTrio{font-size:12px;padding-inline:3px}
+  #providerPair svg,#providerTrio svg{display:none}
+}
 .side-bottom{display:grid;gap:9px;padding:16px 20px;border-top:1px solid var(--line)}
 #showResults,#resetInDrawer{display:none}
 #main{margin-left:var(--inset);padding-bottom:var(--dock);container:work / inline-size}
@@ -443,7 +448,6 @@ th,td{font-weight:500}
  #providerToggle{padding-inline:8px}
  #providerIcons{gap:4px}
  .masthead nav{margin-left:12px}
- .chart-jump{margin-left:4px}
  .pinned .frontier-toggle{gap:6px}
  .pinned #termsForm{gap:8px}
  .pinned .search-box input[type=search]{font-size:12px}
@@ -529,8 +533,6 @@ th,td{font-weight:500}
  .modal-body input[type=text],#profileName,.modal-body select{font-size:16px}
 }
 @media(max-width:660px){
- .chart-jump{width:42px;height:42px;padding:0}
- .chart-jump span{display:none}
  .connection-summary{font-size:0;gap:3px}
  .connection-summary:after{content:"連線中";font-size:12px}
  .connection-summary[data-state=ready]:after{content:"資料"}
@@ -589,7 +591,6 @@ th,td{font-weight:500}
  .brand{gap:4px}
  #providerIcons{display:none}
  .masthead .icon{width:40px}
- .chart-jump{width:38px}
  .connection-summary:before{display:none}
 }
 @media(max-width:340px){
@@ -599,7 +600,6 @@ th,td{font-weight:500}
  .chart-heading h2{font-size:14px}
  .plot-toolbar .frontier-toggle{font-size:11px}
  .source-details summary{min-width:32px}
- .chart-jump{width:34px}
 }
 @media(min-width:901px) and (max-height:800px){:root{--tools:67px;--bar:60px;--filters:58px}}
 
@@ -646,7 +646,7 @@ body .masthead :is(a,button) svg.sumi,body button svg.sumi{stroke:none;fill:curr
 #toggleSidebar[aria-pressed=true]{color:var(--accent)}
 #appearance svg.sumi,#toggleSidebar svg.sumi{width:22px;height:22px}
 #refresh:before{display:none}
-#refresh svg.sumi,#reset svg.sumi,#openSettings svg.sumi,.chart-jump svg.sumi{width:20px;height:20px}
+#refresh svg.sumi,#reset svg.sumi,#openSettings svg.sumi{width:20px;height:20px}
 @font-face{font-family:"Model Lens Lettering";font-weight:400;font-display:swap;src:url(data:font/woff;base64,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) format("woff")}
 /* The wordmark is real text. UI headings, metrics and labels keep their own typefaces. */
 .brand {gap:9px;min-height:44px}
@@ -661,8 +661,7 @@ body .masthead :is(a,button) svg.sumi,body button svg.sumi{stroke:none;fill:curr
 #databaseTitle .model-total{vertical-align:.25em;margin-left:4px}
 #chartTitle{font-size:clamp(23px,1.86vw,29px)}
 #databaseTitle{font-size:23px}
-.masthead .icon,#toggleSidebar,.board-actions .icon,#reset,.chart-jump{width:44px;height:44px;min-height:44px}
-.masthead .chart-jump{width:auto}
+.masthead .icon,#toggleSidebar,.board-actions .icon,#reset{width:44px;height:44px;min-height:44px}
 .masthead .global-actions{gap:1px}
 .masthead #toggleSidebar[aria-pressed=true] {background:var(--accent-light)}
 .masthead :is(button,a) svg.sumi,button svg.sumi{width:20px;height:20px}
@@ -682,14 +681,12 @@ body .masthead :is(a,button) svg.sumi,body button svg.sumi{stroke:none;fill:curr
  .brand{gap:7px}
  .brand svg{width:25px;height:25px}
 }
-@media (max-width:660px){.masthead .chart-jump {width:44px}}
 @media (max-width:600px){
  .brand svg{width:22px;height:22px}
  .brand h1{font-size:24px}
  .brand{gap:5px}
  #chartTitle{font-size:clamp(16px,4.55vw,20px)}
  #chartSource{font-size:12px}
- .masthead .chart-jump {margin-left:0}
  #shortcutBar .frontier-toggle{min-height:44px}
  .source-details summary{min-width:44px}
  .board-actions{gap:0;padding-left:2px}
